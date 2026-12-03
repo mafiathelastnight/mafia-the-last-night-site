@@ -571,7 +571,7 @@ body{background:#080607;color:#f5eee6;font-family:system-ui,-apple-system,"Segoe
 .nav-language>span{font-size:21px}
 .nav-language button{background:transparent;border:0;padding:5px;color:#a99b91;font-size:12px}
 .nav-language button.active{color:#fff}
- .nav-mute{display:grid;place-items:center;width:30px;height:30px;padding:0;border:1px solid rgba(199,163,106,.28);border-radius:50%;background:rgba(18,13,16,.42);color:#c7a36a;font-size:0;line-height:1;cursor:pointer;transition:all .18s;box-shadow:none}
+ .nav-mute{display:flex;align-items:center;justify-content:center;gap:6px;min-width:68px;height:32px;padding:0 9px;border:1px solid rgba(199,163,106,.42);border-radius:18px;background:rgba(18,13,16,.58);color:#e2c48e;font-size:11px;font-weight:600;line-height:1;white-space:nowrap;cursor:pointer;transition:all .18s;box-shadow:none}
  .nav-mute svg{width:16px;height:16px;display:block;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
  .nav-mute:hover{border-color:rgba(199,163,106,.7);background:rgba(199,163,106,.09);color:#e2c48e;transform:none;box-shadow:0 0 12px rgba(199,163,106,.1)}
  .nav-mute[aria-pressed="true"]{color:#8f8580;border-color:rgba(143,133,128,.28);background:rgba(18,13,16,.3)}
@@ -1390,7 +1390,7 @@ body.online-room-active #roomSidebarToggle{
     <a class="nav-link" href="#features"><span>♧</span> อัปเดต</a>
   </div>
   <div class="nav-tools">
-    <div class="nav-language"><span>◎</span><button id="langTH" type="button" class="active">ไทย</button><button id="langEN" type="button">EN</button></div><button type="button" id="masterMute" class="nav-mute" aria-label="ปิดเสียงทั้งหมด" title="ปิดเสียงทั้งหมด" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4z"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a9 9 0 0 1 0 11"/></svg></button>
+    <div class="nav-language"><span>◎</span><button id="langTH" type="button" class="active">ไทย</button><button id="langEN" type="button">EN</button></div><button type="button" id="masterMute" class="nav-mute" aria-label="ปิดเสียงทั้งหมด" title="ปิดเสียงทั้งหมด" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4z"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a9 9 0 0 1 0 11"/></svg><span class="nav-mute-label">ปิดเสียง</span></button>
     <span class="nav-divider"></span><span class="guest-chip">♙ ผู้เยี่ยมชม</span>
   </div>
 </nav>
@@ -1717,12 +1717,17 @@ function setMasterMute(muted){
  soundMuted=!!muted;
  const button=$('masterMute');
  if(button){
-  button.innerHTML=soundMuted
+  const labelTh=soundMuted?'เปิดเสียง':'ปิดเสียง';
+  const fullLabelTh=soundMuted?'เปิดเสียงทั้งหมด':'ปิดเสียงทั้งหมด';
+  button.innerHTML=(soundMuted
    ?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4z"/><path d="m17 9 5 6m0-6-5 6"/></svg>'
-   :'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4z"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a9 9 0 0 1 0 11"/></svg>';
+   :'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4z"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a9 9 0 0 1 0 11"/></svg>')+'<span class="nav-mute-label">'+labelTh+'</span>';
+  button.dataset.i18nOriginalAriaLabel=fullLabelTh;
+  button.dataset.i18nOriginalTitle=fullLabelTh;
+  const fullLabel=currentLanguage==='en'?(soundMuted?'Unmute all sounds':'Mute all sounds'):fullLabelTh;
   button.setAttribute('aria-pressed',String(soundMuted));
-  button.setAttribute('aria-label',soundMuted?'เปิดเสียงทั้งหมด':'ปิดเสียงทั้งหมด');
-  button.title=soundMuted?'เปิดเสียงทั้งหมด':'ปิดเสียงทั้งหมด';
+  button.setAttribute('aria-label',fullLabel);
+  button.title=fullLabel;
  }
  if(masterGain&&audioCtx)masterGain.gain.setTargetAtTime(soundMuted?0:volumeLevel,audioCtx.currentTime,.04);
  bgm.volume=soundMuted?0:volumeLevel;
@@ -1817,7 +1822,7 @@ const I18N={
  // Full-coverage bilingual rendering for static and dynamically generated game UI.
  const EN_TEXT={
  'หน้าแรก':'Home','เล่นเกม':'Play Game','คู่มือการเล่น':'How to Play','อัปเดต':'Updates','ผู้เยี่ยมชม':'Guest','สร้างห้อง':'Create Room','เข้าร่วมห้อง':'Join Room','ระบบพร้อมใช้งาน':'System Ready','ปิด':'Close',
- 'สร้างห้องออนไลน์':'Create Online Room','เชิญเพื่อนเข้าร่วม แล้วเริ่มเกมสืบสวนไปด้วยกัน':'Invite friends and begin the investigation together.','ชื่อที่ใช้ในเกม':'Player Name','ชื่อผู้เล่น':'Player name','รหัสห้อง':'Room Code','เสียง':'Sound','เพลงประกอบ: เปิด':'Music: On','เพลงประกอบ: ปิด':'Music: Off','เมนูห้อง':'Room Menu','ข้อมูลห้อง':'Room Information','กำลังเชื่อมต่อ...':'Connecting...','กำลังรอผู้เล่น':'Waiting for players','รอเริ่มเกม':'Waiting for game to start',
+ 'สร้างห้องออนไลน์':'Create Online Room','เชิญเพื่อนเข้าร่วม แล้วเริ่มเกมสืบสวนไปด้วยกัน':'Invite friends and begin the investigation together.','ชื่อที่ใช้ในเกม':'Player Name','ชื่อผู้เล่น':'Player name','รหัสห้อง':'Room Code','เสียง':'Sound','เพลงประกอบ: เปิด':'Music: On','เพลงประกอบ: ปิด':'Music: Off','เปิดเสียง':'Unmute','ปิดเสียง':'Mute','เปิดเสียงทั้งหมด':'Unmute all sounds','ปิดเสียงทั้งหมด':'Mute all sounds','เมนูห้อง':'Room Menu','ข้อมูลห้อง':'Room Information','กำลังเชื่อมต่อ...':'Connecting...','กำลังรอผู้เล่น':'Waiting for players','รอเริ่มเกม':'Waiting for game to start',
  'กลางคืน':'Night','กลางวัน':'Day','คืนที่ ':'Night ','วันที่ ':'Day ','จบเกม':'Game Over','เกมจบแล้ว':'Game Over','นาฬิกาจะเริ่มเมื่อ Host เริ่มเกม':'The clock starts when the Host begins the game.','หยุดเวลาอยู่ · กดเดินเวลาต่อเมื่อพร้อม':'Timer paused · Resume when ready','กำลังนับถอยหลังจาก Server':'Counting down from server','เดินเวลาต่อ':'Resume Timer','หยุดเวลา':'Pause Timer','บันทึกเวลา':'Save Timer','กลางคืน (นาที)':'Night (minutes)','กลางวัน (นาที)':'Day (minutes)','เวลาโหวต (นาที · รอแยกเฟส)':'Voting (minutes · separate phase pending)',
  'สถานะการโหวต':'Voting Status','สถานะการกระทำ':'Action Status','แสดงเฉพาะจำนวนคำสั่งที่ส่งแล้ว ไม่เปิดเผยชื่อหรือบทบาทของผู้เล่น':'Only submitted action counts are shown. Player names and roles remain private.','ส่งแล้ว ':'Submitted ',' · รอ ':' · waiting for ',' · ครบแล้ว':' · all submitted',
  'ผู้เล่น ':'Players ',' / 15 คน':' / 15','มีชีวิต':'Alive','ออกจากเกม':'Eliminated','ผู้เล่นคนหนึ่ง':'A player','บทบาทลับของคุณ':'Your Secret Role','ยังไม่เริ่มเกม':'Not assigned yet','รอ Host เริ่มเกม':'Waiting for the Host to start','ใช้สิทธิ์รอดแล้ว':'Survival ability used','สิทธิ์รอดจากการโจมตี: 1 ครั้ง':'One attack survival remaining','ผลตรวจล่าสุด: ':'Latest investigation: ','เป็นมาเฟีย':'is Mafia','ไม่ใช่มาเฟีย':'is not Mafia',
@@ -1880,7 +1885,7 @@ let currentLanguage='th';
 function setLanguage(lang){currentLanguage=lang==='en'?'en':'th';document.documentElement.lang=currentLanguage;
  document.querySelectorAll('#langTH,#langEN').forEach(b=>b.classList.toggle('active',b.id===(currentLanguage==='th'?'langTH':'langEN')));
  const dict=I18N[currentLanguage];
- document.querySelectorAll('h2,p.hint,label:not(.role-check),.role-check span,button,.phase-guide-copy,.phase-role-hint').forEach(el=>{
+ document.querySelectorAll('h2,p.hint,label:not(.role-check),.role-check span,button:not(.nav-mute),.phase-guide-copy,.phase-role-hint').forEach(el=>{
   if(!el.dataset.thText)el.dataset.thText=el.textContent;
   const thai=el.dataset.thText.trim();if(currentLanguage==='th')el.textContent=el.dataset.thText;else if(dict[thai])el.textContent=dict[thai];
  });
