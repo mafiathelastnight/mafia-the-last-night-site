@@ -1718,10 +1718,11 @@ function setMasterMute(muted){
  const button=$('masterMute');
  if(button){
   const labelTh=soundMuted?'เปิดเสียง':'ปิดเสียง';
+  const labelText=currentLanguage==='en'?(soundMuted?'Unmute':'Mute'):labelTh;
   const fullLabelTh=soundMuted?'เปิดเสียงทั้งหมด':'ปิดเสียงทั้งหมด';
   button.innerHTML=(soundMuted
    ?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4z"/><path d="m17 9 5 6m0-6-5 6"/></svg>'
-   :'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4z"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a9 9 0 0 1 0 11"/></svg>')+'<span class="nav-mute-label">'+labelTh+'</span>';
+   :'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4z"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a9 9 0 0 1 0 11"/></svg>')+'<span class="nav-mute-label">'+labelText+'</span>';
   button.dataset.i18nOriginalAriaLabel=fullLabelTh;
   button.dataset.i18nOriginalTitle=fullLabelTh;
   const fullLabel=currentLanguage==='en'?(soundMuted?'Unmute all sounds':'Mute all sounds'):fullLabelTh;
@@ -1884,6 +1885,9 @@ const I18N={
 let currentLanguage='th';
 function setLanguage(lang){currentLanguage=lang==='en'?'en':'th';document.documentElement.lang=currentLanguage;
  document.querySelectorAll('#langTH,#langEN').forEach(b=>b.classList.toggle('active',b.id===(currentLanguage==='th'?'langTH':'langEN')));
+ const muteButton=document.getElementById('masterMute');
+ const muteLabel=muteButton?.querySelector('.nav-mute-label');
+ if(muteLabel){const muted=muteButton.getAttribute('aria-pressed')==='true';muteLabel.textContent=currentLanguage==='en'?(muted?'Unmute':'Mute'):(muted?'เปิดเสียง':'ปิดเสียง');}
  const dict=I18N[currentLanguage];
  document.querySelectorAll('h2,p.hint,label:not(.role-check),.role-check span,button:not(.nav-mute),.phase-guide-copy,.phase-role-hint').forEach(el=>{
   if(!el.dataset.thText)el.dataset.thText=el.textContent;
