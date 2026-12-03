@@ -1907,7 +1907,6 @@ function setLanguage(lang){currentLanguage=lang==='en'?'en':'th';document.docume
   if(!el.dataset.thText)el.dataset.thText=el.textContent;
   const thai=el.dataset.thText.trim();if(currentLanguage==='th')el.textContent=el.dataset.thText;else if(dict[thai])el.textContent=dict[thai];
  });
- translateDOM();
  if(onlineState)renderOnlineEvidence(onlineState);
 }
 // Language controls are initialized after onlineState to avoid the temporal-dead-zone error.
@@ -1918,7 +1917,10 @@ const SB_KEY='sb_publishable_mc7GxdnQxESqjc0Ctm0vzA_PtbxTuFH';
 const GAME_API=SB_URL+'/functions/v1/mafia-game';
 let onlineToken='',onlineRoom='',onlineState=null,onlineTimer=null,onlineBusy=false,onlineSelected='';
 let lastVisualPhase='',lastVisualStatus='',lastVisualRole='',lastPlayersMarkup='',lastActionMarkup='',lastOnlineEventId=null,lastAnnouncedEliminationId=null,phaseSceneQueue=[],phaseScenePlaying=false,autoAdvanceKey='',autoAdvanceInFlight=false,autoAdvanceRetryAt=0;
-$('langTH').addEventListener('click',()=>setLanguage('th'));$('langEN').addEventListener('click',()=>setLanguage('en'));setLanguage('th');startBilingualObserver();
+const changeLanguage=lang=>{setLanguage(lang);translateDOM()};
+$('langTH').addEventListener('click',()=>changeLanguage('th'));
+$('langEN').addEventListener('click',()=>changeLanguage('en'));
+setLanguage('th');startBilingualObserver();
 const onlineCall=async(payload)=>{
  const res=await fetch(GAME_API,{method:'POST',headers:{'Content-Type':'application/json','apikey':SB_KEY},body:JSON.stringify(payload)});
  const data=await res.json();if(!res.ok||data.error)throw new Error(data.error||'เชื่อมต่อไม่สำเร็จ');return data;
