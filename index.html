@@ -1927,7 +1927,7 @@ function playPhaseCurtain(title,sub,kind='phase',details={}){
   if(scene.kind==='death'||scene.kind==='safe'){
    $('daybreakImage').src=scene.kind==='death'?'./MAFIA-DAYBREAK-DEATH-TEMPLATE.png':'./MAFIA-DAYBREAK-NO-DEATH-REDESIGNED.jpg';
    $('daybreakPlayerName').textContent=scene.playerName||'';
-   $('daybreakDate').textContent='วันที่ '+(scene.day||1);
+   $('daybreakDate').textContent=scene.kind==='safe'?'':'วันที่ '+(scene.day||1);
    requestAnimationFrame(()=>fitAnnouncementPlayerName($('daybreakPlayerName')));
   }else if(scene.kind==='elimination'){
    $('eliminationImage').src='./Mafia%20Elimination%20Courtroom%20Template.png';
