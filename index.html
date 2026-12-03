@@ -1377,16 +1377,6 @@ body.online-room-active #roomSidebarToggle{
 }
 
 
-.phase-test-entry{margin-top:14px;padding-top:14px;border-top:1px solid rgba(199,163,106,.16);text-align:center}
-.phase-test-entry button{width:100%;min-height:44px}
-.phase-test-entry .hint{margin:8px 0 0;font-size:11px}
-.phase-test-controls{position:fixed;z-index:120;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(1040px,calc(100% - 20px));display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:12px;border:1px solid rgba(199,163,106,.5);border-radius:14px;background:rgba(16,12,16,.94);box-shadow:0 12px 44px #000b;backdrop-filter:blur(12px)}
-.phase-test-title{flex:1 0 100%;text-align:center;color:#dfbd82;font-size:12px;letter-spacing:.08em}
-.phase-test-controls button{flex:1 1 170px;min-height:42px;padding:10px 12px;font-size:12px}
-body.phase-test-active .site-nav,body.phase-test-active .mockup-home{display:none!important}
-body.phase-test-active #onlineGame{display:block!important;min-height:100vh}
-body.phase-test-active #onlineGame>:not(#phaseCurtain){display:none!important}
-@media(max-width:560px){.phase-test-controls{gap:6px;padding:9px}.phase-test-controls button{flex:1 1 calc(50% - 6px);min-height:40px;font-size:11px}}
 </style>
 </head>
 <body>
@@ -1441,21 +1431,8 @@ body.phase-test-active #onlineGame>:not(#phaseCurtain){display:none!important}
       </div>
       <div id="onlineMessage" class="hint landing-message"></div>
       <div class="modal-footnote">REAL-TIME · PRIVATE ROOM · 4–15 PLAYERS</div>
-      <div class="phase-test-entry">
-        <button type="button" class="secondary" id="openPhaseTest">ทดลองภาพเปลี่ยนเฟสคนเดียว</button>
-        <p class="hint">โหมดดูตัวอย่างเท่านั้น · ไม่สร้างห้องและไม่แตะฐานข้อมูล</p>
-      </div>
     </section>
   </div>
-</div>
-<div id="phaseTestControls" class="phase-test-controls hidden" role="region" aria-label="โหมดทดลองภาพเปลี่ยนเฟส">
-  <div class="phase-test-title">โหมดทดลองคนเดียว · เลือกภาพเปลี่ยนเฟส</div>
-  <button type="button" class="secondary" id="phaseTestNight">เริ่มคืนแรก</button>
-  <button type="button" class="secondary" id="phaseTestSecondNight">เข้าสู่ช่วงกลางคืน (วันที่ 2)</button>
-  <button type="button" class="secondary" id="phaseTestDeath">รุ่งเช้า · มีผู้ถูกกำจัด</button>
-  <button type="button" class="secondary" id="phaseTestSafe">รุ่งเช้า · ไม่มีผู้ถูกกำจัด</button>
-  <button type="button" class="secondary" id="phaseTestElimination">ประกาศผลโหวต</button>
-  <button type="button" id="closePhaseTest">ออกจากโหมดทดลอง</button>
 </div>
 <div class="guide-modal hidden" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
   <div class="entry-backdrop" data-close-guide></div>
@@ -2413,29 +2390,5 @@ copyLobbyCodeButton?.addEventListener('click',async()=>{
 </script>
 
 <script>
-(()=>{
- const get=id=>document.getElementById(id);
- const start=()=>{
-  get('entryModal')?.classList.add('hidden');
-  get('guideModal')?.classList.add('hidden');
-  get('onlineGame')?.classList.remove('hidden');
-  get('phaseTestControls')?.classList.remove('hidden');
-  document.body.classList.add('phase-test-active');
- };
- const stop=()=>{
-  document.body.classList.remove('phase-test-active');
-  get('phaseTestControls')?.classList.add('hidden');
-  get('onlineGame')?.classList.add('hidden');
-  get('phaseCurtain')?.classList.remove('play');
- };
- get('openPhaseTest')?.addEventListener('click',start);
- get('closePhaseTest')?.addEventListener('click',stop);
- let phaseTestDay=1;
- get('phaseTestNight')?.addEventListener('click',()=>{phaseTestDay=1;playPhaseCurtain('THE FIRST NIGHT','เกมเริ่มแล้ว · เมืองกำลังเข้าสู่คืนแรก','phase')});
- get('phaseTestSecondNight')?.addEventListener('click',()=>{phaseTestDay=2;playPhaseCurtain('NIGHT FALLS','เข้าสู่ช่วงกลางคืน · เมืองกำลังเงียบลง','phase')});
- get('phaseTestDeath')?.addEventListener('click',()=>playPhaseCurtain('DAYBREAK','รุ่งเช้ามาถึง · ผู้เล่นทดลองถูกกำจัดเมื่อคืน','death',{playerName:'ผู้เล่นทดลอง',day:phaseTestDay}));
- get('phaseTestSafe')?.addEventListener('click',()=>playPhaseCurtain('DAYBREAK','รุ่งเช้ามาถึง · ไม่มีผู้ถูกกำจัดเมื่อคืน','safe',{day:phaseTestDay}));
- get('phaseTestElimination')?.addEventListener('click',()=>playPhaseCurtain('ELIMINATION','ผลการลงคะแนน · ผู้เล่นทดลองถูกโหวตให้ออกจากเกม','elimination',{playerName:'ผู้เล่นทดลอง',day:phaseTestDay}));
-})();
 </script>
 </body></html>
