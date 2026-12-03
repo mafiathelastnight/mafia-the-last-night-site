@@ -1451,7 +1451,7 @@ body.phase-test-active #onlineGame>:not(#phaseCurtain){display:none!important}
 <div id="phaseTestControls" class="phase-test-controls hidden" role="region" aria-label="โหมดทดลองภาพเปลี่ยนเฟส">
   <div class="phase-test-title">โหมดทดลองคนเดียว · เลือกภาพเปลี่ยนเฟส</div>
   <button type="button" class="secondary" id="phaseTestNight">เริ่มคืนแรก</button>
-  <button type="button" class="secondary" id="phaseTestSecondNight">เข้าสู่คืนที่สอง</button>
+  <button type="button" class="secondary" id="phaseTestSecondNight">เข้าสู่ช่วงกลางคืน (วันที่ 2)</button>
   <button type="button" class="secondary" id="phaseTestDeath">รุ่งเช้า · มีผู้ถูกกำจัด</button>
   <button type="button" class="secondary" id="phaseTestSafe">รุ่งเช้า · ไม่มีผู้ถูกกำจัด</button>
   <button type="button" class="secondary" id="phaseTestElimination">ประกาศผลโหวต</button>
@@ -2140,8 +2140,8 @@ async function refreshOnline(){
     const message=String(voteResultEvent.public_message||'ปิดการลงคะแนนแล้ว');
     const eliminated=voteResultEvent.target_player_id?(s.players||[]).find(p=>p.id===voteResultEvent.target_player_id):null;
     const summary=eliminated
-     ?'ผลการลงคะแนน · '+eliminated.display_name+' ถูกโหวตให้ออกจากเกม · '+message+' · เข้าสู่คืนที่ '+s.room.round
-     :'ผลการลงคะแนน · '+message+' · เข้าสู่คืนที่ '+s.room.round;
+     ?'ผลการลงคะแนน · '+eliminated.display_name+' ถูกโหวตให้ออกจากเกม · '+message+' · เข้าสู่ช่วงกลางคืน
+     :'ผลการลงคะแนน · '+message+' · เข้าสู่ช่วงกลางคืน;
     const tied=/เสมอ|ไม่เป็นเอกฉันท์/.test(message);
     if(eliminated){
      playPhaseCurtain('ELIMINATION',summary,'elimination',{playerName:eliminated.display_name,day:voteResultEvent.round_number||s.room.round});
@@ -2396,7 +2396,7 @@ copyLobbyCodeButton?.addEventListener('click',async()=>{
  get('closePhaseTest')?.addEventListener('click',stop);
  let phaseTestDay=1;
  get('phaseTestNight')?.addEventListener('click',()=>{phaseTestDay=1;playPhaseCurtain('THE FIRST NIGHT','เกมเริ่มแล้ว · เมืองกำลังเข้าสู่คืนแรก','phase')});
- get('phaseTestSecondNight')?.addEventListener('click',()=>{phaseTestDay=2;playPhaseCurtain('THE SECOND NIGHT','คืนที่สอง · เมืองกำลังเข้าสู่ค่ำคืนถัดไป','phase')});
+ get('phaseTestSecondNight')?.addEventListener('click',()=>{phaseTestDay=2;playPhaseCurtain('NIGHT FALLS','เข้าสู่ช่วงกลางคืน · เมืองกำลังเงียบลง','phase')});
  get('phaseTestDeath')?.addEventListener('click',()=>playPhaseCurtain('DAYBREAK','รุ่งเช้ามาถึง · ผู้เล่นทดลองถูกกำจัดเมื่อคืน','death',{playerName:'ผู้เล่นทดลอง',day:phaseTestDay}));
  get('phaseTestSafe')?.addEventListener('click',()=>playPhaseCurtain('DAYBREAK','รุ่งเช้ามาถึง · ไม่มีผู้ถูกกำจัดเมื่อคืน','safe',{day:phaseTestDay}));
  get('phaseTestElimination')?.addEventListener('click',()=>playPhaseCurtain('ELIMINATION','ผลการลงคะแนน · ผู้เล่นทดลองถูกโหวตให้ออกจากเกม','elimination',{playerName:'ผู้เล่นทดลอง',day:phaseTestDay}));
