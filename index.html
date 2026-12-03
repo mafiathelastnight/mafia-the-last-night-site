@@ -1,0 +1,2354 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MAFIA: THE LAST NIGHT</title>
+<style>
+:root{--bg:#0b0b0e;--panel:#15151b;--panel2:#1d1d25;--red:#a51f2b;--gold:#d4ad62;--muted:#aaa6a1;--line:#34313a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -20%,#3b1118 0,#111015 42%,var(--bg) 75%);color:#f3eee7;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+header{padding:28px 20px 18px;text-align:center;border-bottom:1px solid #ffffff12}
+.kicker{color:var(--gold);letter-spacing:.22em;font-size:11px;font-weight:700}.logo{font-family:Georgia,serif;font-size:clamp(30px,6vw,54px);letter-spacing:.08em;margin:7px 0 3px}.logo span{color:var(--red)}.sub{color:var(--muted);font-size:13px}
+main{width:min(920px,calc(100% - 28px));margin:26px auto 60px}.panel{background:linear-gradient(145deg,#191820,#111116);border:1px solid var(--line);border-radius:18px;padding:22px;margin:14px 0;box-shadow:0 18px 50px #0005}
+h2{font:600 21px Georgia,serif;margin:0 0 16px;color:var(--gold)}h3{margin:0 0 10px;font-size:16px}
+label{display:block;color:#d7d0c7;font-size:13px;margin:12px 0 6px}input,textarea,select{width:100%;background:#0c0c11;border:1px solid #45404a;border-radius:10px;padding:12px;color:#fff;font:inherit;outline:none}input:focus,textarea:focus{border-color:var(--gold)}
+textarea{min-height:125px;resize:vertical}.hint{font-size:12px;color:var(--muted);line-height:1.6}.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:150px}
+button{border:0;border-radius:10px;padding:12px 17px;background:var(--red);color:white;font-weight:700;cursor:pointer;font:inherit;transition:.15s}button:hover{filter:brightness(1.15);transform:translateY(-1px)}button.secondary{background:#2a2830;border:1px solid #514b55}button.gold{background:var(--gold);color:#1a1510}button:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.hidden{display:none!important}
+.vote-overlay{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:radial-gradient(circle at center,#3b1018 0,#100d12 48%,#050507 100%);padding:20px;opacity:0;pointer-events:none;transition:opacity .35s}
+.vote-overlay.show{opacity:1;pointer-events:auto}
+.vote-stage{width:min(560px,100%);text-align:center;position:relative}
+.vote-stamp{font:900 clamp(34px,8vw,68px)/1 Georgia,serif;letter-spacing:.12em;color:#f2d8d5;text-shadow:0 0 28px #d21f35;transform:scale(2.2) rotate(-12deg);opacity:0}
+.vote-overlay.show .vote-stamp{animation:stampIn .65s cubic-bezier(.16,1.2,.3,1) .15s forwards}
+.vote-kicker{color:var(--gold);letter-spacing:.25em;font-size:11px;margin-bottom:18px}
+.vote-victim{font: bold clamp(28px,7vw,48px) Georgia,serif;color:#fff;margin:22px 0 12px;opacity:0;transform:translateY(18px)}
+.vote-overlay.show .vote-victim{animation:riseIn .55s ease .65s forwards}
+.vote-role{color:#e6b5b8;font-size:14px;opacity:0}
+.vote-overlay.show .vote-role{animation:riseIn .45s ease 1s forwards}
+.vote-rule{height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:24px auto;width:70%;transform:scaleX(0)}
+.vote-overlay.show .vote-rule{animation:ruleIn .6s ease .5s forwards}
+.vote-continue{margin-top:28px;opacity:0}
+.vote-overlay.show .vote-continue{animation:riseIn .4s ease 1.35s forwards}
+@keyframes stampIn{0%{opacity:0;transform:scale(2.2) rotate(-12deg)}65%{opacity:1;transform:scale(.92) rotate(2deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes riseIn{to{opacity:1;transform:translateY(0)}}
+@keyframes ruleIn{to{transform:scaleX(1)}}
+@keyframes screenFlash{0%,100%{filter:brightness(1)}30%{filter:brightness(2.1)}}
+.vote-overlay.flash .vote-stage{animation:screenFlash .35s ease}
+.pill{display:inline-block;padding:5px 10px;border-radius:99px;background:#32151b;color:#f2a5a9;font-size:12px}.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.sound-control{display:flex;align-items:center;gap:9px;background:#201d24;border:1px solid var(--line);padding:8px 11px;border-radius:10px;min-width:190px}
+.sound-control label{margin:0;color:var(--gold);white-space:nowrap;font-size:12px}
+.sound-control input{padding:0;border:0;width:100%;accent-color:var(--gold);cursor:pointer;background:transparent}
+.sound-value{font-variant-numeric:tabular-nums;color:#ddd;font-size:12px;min-width:34px;text-align:right}
+
+.players{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:9px;margin-top:14px}.player{padding:12px;background:var(--panel2);border:1px solid var(--line);border-radius:11px;display:flex;justify-content:space-between;gap:8px;align-items:center}.dead{opacity:.45;text-decoration:line-through}.rolecard{text-align:center;padding:28px 18px;border:1px solid #765b31;border-radius:16px;background:radial-gradient(circle,#30251a,#141218 70%);margin:15px 0}.role{font: bold 32px Georgia,serif;color:var(--gold);margin:8px}.big{font-size:22px;font-weight:700}.center{text-align:center}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}.actions button{flex:1}.log{max-height:190px;overflow:auto;font-size:13px;color:#c7c0b7;line-height:1.7}.log p{margin:5px 0;border-bottom:1px solid #ffffff0c;padding-bottom:5px}.voteitem{display:flex;justify-content:space-between;align-items:center;background:#211f27;padding:10px;border-radius:9px;margin:7px 0}.notice{padding:13px;border-left:3px solid var(--gold);background:#242019;color:#e8d7b4;border-radius:6px;font-size:13px;line-height:1.6}
+footer{text-align:center;color:#777;font-size:11px;padding:20px}
+@media(max-width:560px){.panel{padding:16px}.actions button{min-width:100%}.logo{letter-spacing:.03em}}
+
+/* === CINEMATIC BURGUNDY REDESIGN · presentation layer only === */
+:root{
+ --bg:#09080b;--panel:#151116;--panel2:#21171d;--red:#8f2438;--gold:#c7a36a;
+ --muted:#aaa0a0;--line:#49313b;--wine:#3a1422;--cream:#f2e9df;
+ --shadow:0 24px 70px rgba(0,0,0,.48);
+}
+html{scroll-behavior:smooth}
+body{
+ background:
+  radial-gradient(ellipse at 50% -15%,rgba(116,28,52,.34),transparent 42%),
+  radial-gradient(ellipse at 100% 45%,rgba(62,20,34,.16),transparent 34%),
+  linear-gradient(180deg,#100b10 0%,#09080b 58%,#070609 100%);
+ color:var(--cream);letter-spacing:.01em;
+}
+body:before{
+ content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.14;
+ background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.02) 1px,transparent 1px);
+ background-size:48px 48px;
+ mask-image:linear-gradient(to bottom,black,transparent 85%);
+}
+.lang-switch{position:absolute;right:18px;top:14px;z-index:3;display:flex;gap:6px}.lang-switch button{padding:7px 11px;font-size:12px}.lang-switch button.active{background:var(--gold);color:#171116}
+header{
+ position:relative;padding:clamp(34px,7vw,76px) 18px 30px;
+ border-bottom:1px solid rgba(199,163,106,.22);
+ background:linear-gradient(180deg,rgba(8,6,9,.2),rgba(8,6,9,.82));
+ overflow:hidden;
+}
+header:before,header:after{
+ content:"";position:absolute;top:50%;width:min(18vw,190px);height:1px;
+ background:linear-gradient(90deg,transparent,var(--gold));opacity:.55
+}
+header:before{left:0}header:after{right:0;transform:scaleX(-1)}
+.kicker{color:var(--gold);letter-spacing:.34em;font-size:10px}
+.logo{font-size:clamp(30px,6.8vw,64px);letter-spacing:.12em;text-shadow:0 8px 35px #000}
+.logo span{color:#a12e49}
+.sub{letter-spacing:.06em;color:#b7a9a8}
+main{width:min(1040px,calc(100% - 30px));margin:30px auto 70px}
+.panel{
+ position:relative;background:linear-gradient(145deg,rgba(34,23,30,.96),rgba(16,13,18,.98) 72%);
+ border:1px solid rgba(199,163,106,.2);border-radius:18px;
+ padding:clamp(18px,3vw,28px);margin:16px 0;box-shadow:var(--shadow);
+}
+.panel:before{content:"";position:absolute;left:22px;right:22px;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(199,163,106,.55),transparent)}
+h2{font:600 22px/1.25 Georgia,serif;color:#d9bd8e;letter-spacing:.025em}
+h3{font:600 16px Georgia,serif;color:#e9d9c7}
+label{color:#d8c8c3;font-size:12px;letter-spacing:.035em}
+input,textarea,select{
+ background:#0d0a0e;border:1px solid #513642;border-radius:11px;color:#f5ece5;
+ padding:13px 14px;transition:border-color .2s,box-shadow .2s,background .2s
+}
+input:focus,textarea:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(199,163,106,.12);background:#120d12}
+textarea{min-height:112px}
+.hint{color:#aa9da0;line-height:1.7}
+.row{gap:14px}
+button{
+ border-radius:11px;padding:13px 19px;background:linear-gradient(135deg,#9b2b43,#68192e);
+ border:1px solid rgba(226,157,164,.2);color:#fff7f0;font-weight:650;
+ box-shadow:0 8px 22px rgba(76,14,34,.22);letter-spacing:.015em
+}
+button:hover{filter:brightness(1.14);transform:translateY(-2px);box-shadow:0 12px 28px rgba(76,14,34,.32)}
+button.secondary{background:linear-gradient(135deg,#282129,#19151c);border:1px solid #58424d;color:#e5d7d2;box-shadow:none}
+button.gold{background:linear-gradient(135deg,#d6b77f,#a9854e);color:#1b1112;border:1px solid #ead3a7;box-shadow:0 8px 25px rgba(177,135,75,.18)}
+button:disabled{filter:grayscale(.5);box-shadow:none}
+.pill{background:rgba(117,31,54,.32);border:1px solid rgba(190,89,111,.35);color:#e6a8b2;letter-spacing:.12em;font-size:10px}
+.big{font:600 23px Georgia,serif;letter-spacing:.02em}
+.topline{align-items:center}
+.sound-control{background:#100d12;border:1px solid #49333e;border-radius:12px}
+.sound-control label{color:var(--gold)}
+.players{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.player{
+ background:linear-gradient(145deg,#251a22,#171219);border:1px solid #49323d;
+ border-radius:12px;padding:14px;transition:border-color .2s,transform .2s
+}
+.player:hover{border-color:rgba(199,163,106,.5);transform:translateY(-1px)}
+.dead{opacity:.42;filter:grayscale(.7)}
+.rolecard{
+ background:radial-gradient(ellipse at 50% 0%,rgba(126,39,61,.34),transparent 65%),linear-gradient(145deg,#24151e,#100d12);
+ border:1px solid rgba(199,163,106,.48);border-radius:16px;
+ box-shadow:inset 0 1px rgba(255,255,255,.04),0 18px 40px #0005
+}
+.role{color:#dfbd82;text-shadow:0 0 24px rgba(190,139,80,.22);letter-spacing:.1em}
+.actions{gap:11px}
+.log{max-height:230px}
+.log p{border-bottom:1px solid rgba(199,163,106,.1);padding:8px 2px}
+.notice{background:linear-gradient(90deg,rgba(94,30,49,.35),rgba(35,24,30,.6));border-left-color:var(--gold);color:#e9d8c9}
+.vote-overlay{background:radial-gradient(circle at center,rgba(92,18,39,.96),rgba(13,8,13,.98) 62%,#050407)}
+.vote-stamp{color:#f1d8d2;text-shadow:0 0 32px #a92745}
+footer{color:#776a70;letter-spacing:.16em;text-transform:uppercase;padding:30px 15px}
+#onlineEntry{max-width:780px;margin:26px auto 20px}
+#onlineEntry h2{font-size:25px}
+#onlineGame .topline{display:grid;grid-template-columns:1fr auto auto}
+#onlineLobby,#onlinePlay{overflow:hidden}
+#onlinePlayers .player{min-height:54px}
+#onlineMyRole{min-height:155px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px}
+#onlineActionArea{margin:14px 0}
+#onlineActionArea select{margin-top:7px}
+#onlineSubmit{width:100%;margin-top:8px}
+#onlineAdvance{width:100%}
+#onlineLog{max-height:260px}
+
+
+.evidence-dropdown{width:100%}
+.evidence-dropdown>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;padding:2px 0;user-select:none}
+.evidence-dropdown>summary::-webkit-details-marker{display:none}
+.evidence-summary-title{display:flex;flex-direction:column;gap:4px}
+.evidence-summary-title strong{font-size:16px;color:#e2c48e}
+.evidence-summary-title small{font-size:11px;color:#a99a90}
+.evidence-chevron{font-size:22px;color:#c7a36a;transition:transform .18s ease}
+.evidence-dropdown[open] .evidence-chevron{transform:rotate(180deg)}
+.evidence-dropdown-content{padding-top:14px}
+#onlineForensicPanel{border-color:rgba(199,163,106,.48);background:linear-gradient(145deg,rgba(37,25,29,.98),rgba(15,12,16,.98))}
+.forensic-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.forensic-heading h2{margin:3px 0 5px;color:#e2c48e}
+.forensic-kicker{font-size:10px;letter-spacing:.22em;color:#b88d62;font-weight:800}
+.forensic-icon{width:42px;height:42px;border:1px solid rgba(199,163,106,.4);border-radius:50%;display:grid;place-items:center;color:#dfbd82;font-size:22px;background:rgba(199,163,106,.08)}
+.forensic-reports{display:grid;gap:10px}
+.forensic-report{border:1px solid rgba(199,163,106,.25);border-left:3px solid #c7a36a;border-radius:10px;padding:13px 14px;background:rgba(8,7,10,.5)}
+.forensic-report-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.forensic-round{font-size:11px;letter-spacing:.08em;color:#b99a72}
+.forensic-status{font-size:10px;font-weight:800;letter-spacing:.12em;padding:4px 8px;border-radius:20px;border:1px solid rgba(199,163,106,.35);color:#e4d0aa;background:rgba(199,163,106,.1)}
+.forensic-report h3{font-size:15px;margin:4px 0 7px;color:#f0dfc6}
+.forensic-report p{font-size:13px;line-height:1.65;margin:0;color:#d8c9bd}
+.forensic-empty{border:1px dashed rgba(199,163,106,.2);border-radius:10px;padding:15px;color:#9e8f87;font-size:13px;text-align:center}
+
+#onlineConn{color:#9ec6a4}
+#onlineCount{margin-top:12px}
+#onlineStart{width:100%;margin-top:12px}
+.role-picker{margin:14px 0 8px;padding:14px;border:1px solid rgba(199,163,106,.22);border-radius:12px;background:rgba(12,9,13,.45)}
+.role-checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-top:10px}
+.role-check{display:flex;align-items:center;gap:9px;margin:0;padding:10px 11px;border:1px solid #49333e;border-radius:9px;background:#151016;cursor:pointer}
+.role-check input{width:17px;height:17px;margin:0;accent-color:#c7a36a;flex:0 0 auto}
+.role-check span{font-size:13px;color:#e9d9c7}
+
+#onlineEntry .actions button{min-width:160px}
+#end{border-color:rgba(199,163,106,.5)}
+.hidden{display:none!important}
+@media(max-width:700px){
+ header{padding:34px 14px 25px}
+ header:before,header:after{width:10vw}
+ main{width:calc(100% - 20px);margin:18px auto 45px}
+ .panel{border-radius:15px;padding:17px;margin:12px 0}
+ #onlineGame .topline{grid-template-columns:1fr 1fr}
+ #onlineGame .topline>button{grid-column:1/-1;width:100%}
+ .sound-control{min-width:0}
+ .players{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .player{padding:11px;font-size:13px}
+ .actions button{min-width:0}
+}
+@media(max-width:420px){
+ .players{grid-template-columns:1fr}
+ .logo{font-size:29px;letter-spacing:.04em}
+ .sub{font-size:11px}
+ .row>*{min-width:100%}
+ #onlineEntry .actions{display:grid;grid-template-columns:1fr}
+ #onlineEntry .actions button{width:100%}
+ .topline .big{font-size:20px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+
+/* === CINEMATIC MOTION LAYER · no game logic changes === */
+#onlineGame{position:relative}
+#onlineGame.phase-night{
+ --phase-glow:rgba(110,24,48,.24);
+}
+#onlineGame.phase-day{
+ --phase-glow:rgba(174,121,68,.13);
+}
+#onlineGame .panel{animation:panelArrive .55s cubic-bezier(.2,.7,.2,1) both}
+#onlineGame .panel:nth-of-type(2){animation-delay:.06s}
+#onlineGame .panel:nth-of-type(3){animation-delay:.12s}
+#onlineGame .panel:nth-of-type(4){animation-delay:.18s}
+@keyframes panelArrive{from{opacity:.25;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+#onlineGame.phase-night:after,#onlineGame.phase-day:after{
+ content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+ background:radial-gradient(ellipse at 50% 0,var(--phase-glow),transparent 55%);
+ opacity:.75;transition:background 1s ease;
+}
+#onlineGame .panel{z-index:1}
+#onlineMyRole{position:relative;overflow:hidden;isolation:isolate}
+#onlineMyRole:before{
+ content:"";position:absolute;inset:-70% -30%;z-index:-1;
+ background:conic-gradient(from 0deg,transparent 0 35%,rgba(199,163,106,.11) 45%,transparent 55% 100%);
+ animation:roleOrbit 16s linear infinite;
+}
+#onlineMyRole.role-reveal{animation:roleReveal .8s cubic-bezier(.16,1,.3,1) both}
+#onlineMyRole .role{animation:roleTextIn .75s .12s both;letter-spacing:.16em}
+#onlineMyRole .hint{animation:roleTextIn .65s .2s both}
+@keyframes roleOrbit{to{transform:rotate(360deg)}}
+@keyframes roleReveal{0%{opacity:0;transform:perspective(900px) rotateX(18deg) scale(.94);filter:blur(5px)}65%{opacity:1;transform:perspective(900px) rotateX(-2deg) scale(1.015);filter:blur(0)}100%{transform:perspective(900px) rotateX(0) scale(1)}}
+@keyframes roleTextIn{from{opacity:0;transform:translateY(9px);filter:blur(3px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+#onlinePlayers .player{animation:playerIn .4s ease both}
+#onlinePlayers .player:nth-child(2n){animation-delay:.04s}
+#onlinePlayers .player:nth-child(3n){animation-delay:.08s}
+@keyframes playerIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+#onlineActionArea select{animation:none!important;transition:border-color .2s ease,box-shadow .2s ease}
+#onlineSubmit:not(:disabled){animation:buttonPulse 2.8s ease-in-out infinite}
+@keyframes buttonPulse{0%,100%{box-shadow:0 8px 22px rgba(76,14,34,.22)}50%{box-shadow:0 8px 28px rgba(165,43,70,.42),0 0 0 4px rgba(165,43,70,.08)}}
+.phase-curtain{
+ position:fixed;inset:0;z-index:100;display:grid;align-content:center;justify-items:center;
+ padding:24px;text-align:center;pointer-events:none;opacity:0;visibility:hidden;
+ background:radial-gradient(ellipse at 50% 45%,rgba(93,19,42,.97),rgba(12,8,13,.985) 68%,#050407);
+}
+.phase-curtain.play{visibility:visible;animation:curtainFade 4.1s ease forwards}
+.curtain-standard{display:grid;justify-items:center}
+.daybreak-art,.elimination-art{display:none;position:relative;width:min(100vw,177.7778vh);aspect-ratio:16/9;max-height:100vh}
+.daybreak-art img,.elimination-art img{display:block;width:100%;height:100%;object-fit:contain}
+.phase-curtain.scene-death .curtain-standard,.phase-curtain.scene-safe .curtain-standard,.phase-curtain.scene-elimination .curtain-standard{display:none}
+.phase-curtain.scene-death .daybreak-art,.phase-curtain.scene-safe .daybreak-art,.phase-curtain.scene-elimination .elimination-art{display:block}
+.daybreak-player-name{display:none;position:absolute;left:38%;top:59.5%;width:32%;height:9%;box-sizing:border-box;align-items:center;justify-content:center;color:#f4e8df;font:600 clamp(10px,2vw,30px)/1.1 Georgia,serif;text-align:center;text-shadow:0 2px 8px #000,0 0 12px #000;overflow:hidden;white-space:nowrap;padding:0 2%}
+.phase-curtain.scene-death .daybreak-player-name,.phase-curtain.scene-elimination .daybreak-player-name{display:flex}
+.daybreak-date{position:absolute;left:0;right:0;bottom:5.5%;text-align:center;color:#e9c47c;font:600 clamp(14px,2.2vw,30px)/1.1 Georgia,serif;letter-spacing:.04em;text-shadow:0 2px 8px #000,0 0 12px #000}
+.curtain-mark{font-size:10px;letter-spacing:.42em;color:#d0b17c;margin-bottom:20px;opacity:0;animation:curtainRise .5s .12s both}
+.curtain-title{font:500 clamp(34px,8vw,76px)/1 Georgia,serif;letter-spacing:.12em;color:#f4e8df;text-shadow:0 0 35px rgba(175,51,78,.55);opacity:0;animation:curtainRise .65s .28s both}
+.curtain-rule{height:1px;width:min(340px,70vw);margin:22px 0;background:linear-gradient(90deg,transparent,#c7a36a,transparent);transform:scaleX(0);animation:curtainLine .6s .55s both}
+.curtain-sub{font-size:13px;letter-spacing:.1em;color:#c5adb0;opacity:0;animation:curtainRise .5s .7s both}
+@keyframes curtainFade{0%{opacity:0}12%,72%{opacity:1}100%{opacity:0;visibility:hidden}}
+@keyframes curtainRise{from{opacity:0;transform:translateY(13px);filter:blur(4px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+@keyframes curtainLine{to{transform:scaleX(1)}}
+#onlinePhaseLabel{transition:color .25s}
+#onlineConn{position:relative}
+#onlineConn:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#8fca9b;margin-right:6px;box-shadow:0 0 9px #8fca9b;vertical-align:middle}
+@media(prefers-reduced-motion:reduce){
+ #onlineGame .panel,#onlinePlayers .player,#onlineMyRole,#onlineMyRole .role,#onlineMyRole .hint,#onlineActionArea select,#onlineSubmit:not(:disabled),.phase-curtain,.curtain-mark,.curtain-title,.curtain-rule,.curtain-sub{animation:none!important}
+}
+
+
+/* Stability patch: polling updates data without replaying entrance animations */
+#onlinePlayers .player{animation:none!important;transition:border-color .2s ease,background .2s ease}
+#onlineGame .panel{animation:none!important}
+.music-dock{display:flex;justify-content:center;margin:-10px auto 16px}
+.music-toggle{font-size:12px;letter-spacing:.04em;border-color:rgba(199,163,106,.35);background:rgba(25,17,23,.82);color:#d8c39c;padding:9px 16px}
+.music-toggle[aria-pressed="false"]{opacity:.62;color:#aaa}
+
+
+.host-action-rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:9px;margin-top:12px}
+.host-action-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 13px;border:1px solid rgba(199,163,106,.22);border-radius:11px;background:linear-gradient(135deg,rgba(49,29,39,.8),rgba(19,15,21,.9))}
+.host-action-role{font-size:13px;color:#e9d9c7;letter-spacing:.04em}
+.host-action-count{font-size:12px;color:#cbb99c;white-space:nowrap}
+.host-action-count .done{color:#9fcea7}.host-action-count .pending{color:#d7b16f}.host-action-count .na{color:#8f8790}
+
+
+/* Keep action controls mounted across polling refreshes */
+#onlineActionArea{contain:layout style}
+#onlineActionArea select{opacity:1!important;transform:none!important;filter:none!important;animation:none!important}
+\n
+#onlineRestart{width:100%}
+#onlineVoteProgress{margin:12px 0 4px;font-size:13px}
+\n
+/* Full-screen phase and elimination announcements */
+.phase-curtain.play{animation:curtainFade 4.2s ease forwards}
+.phase-curtain.scene-death{background:radial-gradient(ellipse at 50% 45%,rgba(125,12,34,.98),rgba(18,5,12,.99) 66%,#030204)}
+.phase-curtain.scene-vote{background:radial-gradient(ellipse at 50% 45%,rgba(94,17,42,.98),rgba(13,7,13,.99) 66%,#030204)}
+.phase-curtain.scene-safe{background:radial-gradient(ellipse at 50% 45%,rgba(93,67,34,.94),rgba(14,11,13,.99) 66%,#030204)}
+.phase-curtain.scene-gameover{background:radial-gradient(ellipse at 50% 45%,rgba(83,12,29,.99),rgba(8,5,9,.995) 70%,#020203)}
+.phase-curtain.scene-death .curtain-title,.phase-curtain.scene-vote .curtain-title{color:#ffe5e8;text-shadow:0 0 42px rgba(220,35,70,.7)}
+.phase-curtain.scene-safe .curtain-title{color:#f3e4c6;text-shadow:0 0 35px rgba(199,163,106,.5)}
+.phase-curtain.scene-gameover .curtain-title{color:#e7c48f;text-shadow:0 0 46px rgba(173,43,67,.7)}
+@keyframes curtainFade{0%{opacity:0}10%,82%{opacity:1}100%{opacity:0;visibility:hidden}}
+\n
+/* Reduced-motion accessibility: keep announcements visible as a static scene. */
+@media(prefers-reduced-motion:reduce){
+ .phase-curtain.play{opacity:1!important;visibility:visible!important;animation:none!important}
+ .phase-curtain.play .curtain-mark,.phase-curtain.play .curtain-title,
+ .phase-curtain.play .curtain-rule,.phase-curtain.play .curtain-sub{
+  opacity:1!important;transform:none!important;filter:none!important;animation:none!important
+ }
+}
+\n
+/* Submitted action state */
+#onlineSubmit.action-submitted,
+#onlineSubmit.action-submitted:disabled{
+ background:linear-gradient(135deg,#55515a,#39363e)!important;
+ color:#d5d0d5!important;
+ border:1px solid rgba(210,205,215,.16)!important;
+ box-shadow:none!important;
+ opacity:.78;
+ cursor:not-allowed;
+ animation:none!important;
+ filter:saturate(.35);
+}
+#onlineSubmit.action-submitted:disabled:hover{transform:none;box-shadow:none}
+\n
+/* Investigation system: shared evidence board */
+.evidence-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0}
+.evidence-card{background:linear-gradient(145deg,#241922,#151117);border:1px solid rgba(199,163,106,.28);border-radius:13px;padding:15px}
+.evidence-card h3{color:#e7d1ad;margin:7px 0;font:600 16px Georgia,serif}
+.evidence-id{font-size:10px;letter-spacing:.15em;color:var(--gold)}
+.evidence-meta{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px;font-size:11px;color:#c9b9b4}
+.evidence-tag{border:1px solid #735d42;border-radius:99px;padding:3px 8px;color:#e4c990}
+.evidence-secret{color:#e5a5a9;border-color:#743746}
+.evidence-links,.accusation-list{display:grid;gap:8px;margin-top:12px}
+.evidence-link-row,.accusation-row{padding:11px;border:1px solid #49313b;border-radius:10px;background:#171219;font-size:13px;line-height:1.55}
+.evidence-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;align-items:end;margin-top:14px}
+.evidence-controls button{width:100%}
+#onlineAccusationEvidence{min-height:94px}
+@media(max-width:560px){.evidence-grid{grid-template-columns:1fr}.evidence-controls{grid-template-columns:1fr}}
+
+
+/* Hybrid phase guide: cinematic atmosphere + plain-language instructions */
+.phase-guide{position:relative;overflow:hidden;border:1px solid rgba(199,163,106,.34);border-radius:15px;padding:17px 17px 15px;margin:0 0 14px;background:linear-gradient(135deg,rgba(49,23,35,.94),rgba(17,15,21,.97));box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 12px 28px rgba(0,0,0,.18)}
+.phase-guide:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:linear-gradient(180deg,#d9bd87,#8d344a)}
+.phase-guide.day-guide{background:linear-gradient(135deg,rgba(57,42,28,.92),rgba(20,17,18,.97))}
+.phase-guide.day-guide:before{background:linear-gradient(180deg,#e5c17d,#a66b42)}
+.phase-guide-kicker{font-size:10px;letter-spacing:.23em;color:var(--gold);font-weight:800;margin-bottom:6px}
+.phase-guide-title{font:600 clamp(21px,5vw,28px)/1.15 Georgia,serif;color:#f3e6d5;margin:0 0 8px}
+.phase-guide-copy{font-size:13px;line-height:1.7;color:#d0c3b9;margin:0}
+.phase-guide-steps{display:flex;flex-wrap:wrap;gap:6px;margin-top:13px}
+.phase-guide-step{font-size:10px;letter-spacing:.025em;border:1px solid rgba(199,163,106,.2);border-radius:99px;padding:5px 9px;color:#c8bdb5;background:rgba(255,255,255,.025)}
+.phase-guide-step.active{color:#f2d7a5;border-color:rgba(199,163,106,.62);background:rgba(199,163,106,.12)}
+.phase-guide-step.done{color:#a8d3ae;border-color:rgba(130,190,140,.35)}
+.phase-guide-status{margin-top:11px;font-size:12px;color:#e4c98f}
+.phase-guide-status.complete{color:#a8d3ae}
+.phase-role-hint{font-size:12px;line-height:1.65;color:#c9bcb2;margin:8px 0 12px}
+#onlineActionTitle{margin-bottom:12px}
+#onlineSubmit{font-weight:800;letter-spacing:.025em}
+#onlineAdvance{border-color:rgba(199,163,106,.35);color:#e0c99f}
+
+
+/* Responsive online-game dashboard */
+#onlineGame .online-dashboard{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);gap:16px;align-items:start}
+#onlineGame .online-main-column,#onlineGame .online-side-column{display:grid;gap:14px;min-width:0}
+#onlineGame .online-event-log{margin-top:16px}
+#onlineGame .online-event-log .log{max-height:230px;overflow:auto;overscroll-behavior:contain}
+#onlineGame .online-side-column{position:relative}
+#onlineGame .online-side-column .panel{min-width:0}
+#onlineGame .players{min-width:0}
+@media(max-width:820px){
+  #onlineGame .online-dashboard{grid-template-columns:minmax(0,1fr);gap:12px}
+  #onlineGame .online-main-column,#onlineGame .online-side-column{gap:12px}
+  #onlineGame .online-event-log{margin-top:12px}
+  #onlineGame .online-event-log .log{max-height:190px}
+}
+@media(min-width:821px){
+  #onlineGame .online-side-column .panel{margin-bottom:0}
+}
+
+/* Slide-in room control sidebar */
+.room-sidebar-toggle{position:fixed;z-index:1200;right:18px;top:16px;display:flex;align-items:center;gap:9px;padding:10px 14px;border:1px solid rgba(199,163,106,.48);border-radius:999px;background:rgba(30,23,28,.96);color:#e8d6b8;box-shadow:0 8px 28px rgba(0,0,0,.28);font-weight:700;cursor:pointer;backdrop-filter:blur(12px)}
+.room-sidebar-toggle:hover{border-color:var(--gold);transform:translateY(-1px)}
+.room-toggle-icon{font-size:17px;color:var(--gold)}
+.room-toggle-code{font-size:11px;color:#bba58b;letter-spacing:.08em}
+.room-sidebar-backdrop{position:fixed;inset:0;z-index:1201;background:rgba(0,0,0,.48);opacity:0;visibility:hidden;transition:opacity .24s ease,visibility .24s ease}
+.room-sidebar{position:fixed;z-index:1202;right:14px;top:66px;bottom:14px;width:min(360px,calc(100vw - 28px));padding:16px;border:1px solid rgba(199,163,106,.34);border-radius:18px;background:linear-gradient(155deg,rgba(32,24,30,.99),rgba(14,13,17,.99));box-shadow:0 24px 70px rgba(0,0,0,.55);overflow-y:auto;transform:translateX(calc(100% + 30px));opacity:0;visibility:hidden;transition:transform .28s cubic-bezier(.2,.75,.25,1),opacity .22s ease,visibility .22s ease}
+.room-sidebar-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;padding:2px 2px 12px;border-bottom:1px solid rgba(199,163,106,.2)}
+.room-sidebar-kicker{font-size:10px;letter-spacing:.2em;color:#bd9567;font-weight:800;margin-bottom:4px}
+.room-sidebar-head strong{font-size:18px;color:#ead9bd}
+.room-sidebar-close{width:34px;height:34px;border:1px solid rgba(199,163,106,.28);border-radius:50%;background:#282127;color:#e8d6b8;font-size:23px;line-height:1;cursor:pointer}
+.room-sidebar .topline{display:flex;flex-direction:column;align-items:stretch;gap:14px;padding:0;border:0;background:transparent;box-shadow:none}
+.room-sidebar .topline .big{font-size:22px;margin-top:8px}
+.room-sidebar .sound-control{width:100%;min-width:0;box-sizing:border-box}
+.room-sidebar #onlineLeave{width:100%;margin-top:2px}
+body.room-sidebar-open .room-sidebar{transform:translateX(0);opacity:1;visibility:visible}
+body.room-sidebar-open .room-sidebar-backdrop{opacity:1;visibility:visible}
+body.room-sidebar-open{overflow:hidden}
+@media(max-width:600px){
+ .room-sidebar-toggle{top:10px;right:10px;padding:9px 12px}
+ .room-sidebar{top:58px;right:8px;bottom:8px;width:calc(100vw - 16px);max-width:380px}
+}
+
+/* Room sidebar on the left; language switch remains unobstructed on the right */
+.room-sidebar-toggle{left:18px;right:auto}
+.room-sidebar{left:14px;right:auto;transform:translateX(calc(-100% - 30px))}
+body.room-sidebar-open .room-sidebar{transform:translateX(0)}
+.room-sidebar .room-music-dock{display:flex;justify-content:stretch;margin:0;width:100%}
+.room-sidebar .room-music-dock .music-toggle{width:100%;min-height:42px}
+@media(max-width:600px){
+ .room-sidebar-toggle{left:10px;right:auto}
+ .room-sidebar{left:8px;right:auto;width:calc(100vw - 16px);max-width:380px;transform:translateX(calc(-100% - 24px))}
+}
+
+/* Sidebar layout repair: force a clean vertical stack on all breakpoints */
+#roomSidebar{box-sizing:border-box;width:min(340px,calc(100vw - 24px));padding:16px;overflow-x:hidden}
+#roomSidebar *{box-sizing:border-box}
+#roomSidebar .topline,
+#onlineGame #roomSidebar .topline{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  justify-content:flex-start!important;
+  flex-wrap:nowrap!important;
+  gap:13px!important;
+  width:100%;
+  padding:0!important;
+  margin:0!important;
+  border:0!important;
+  background:transparent!important;
+  box-shadow:none!important
+}
+#roomSidebar .topline>div:first-child{display:block;width:100%;min-width:0}
+#roomSidebar .topline .pill{display:inline-flex;max-width:100%;margin-bottom:8px}
+#roomSidebar .topline .big{font-size:23px!important;line-height:1.2;overflow-wrap:anywhere;margin:0 0 3px!important}
+#roomSidebar .topline .hint{margin:0}
+#roomSidebar .sound-control{
+  display:grid!important;
+  grid-template-columns:auto minmax(0,1fr) auto;
+  align-items:center;
+  gap:10px;
+  width:100%!important;
+  min-width:0!important;
+  min-height:54px;
+  padding:11px 12px!important;
+  margin:0!important
+}
+#roomSidebar .sound-control input{width:100%;min-width:0;margin:0}
+#roomSidebar .sound-value{min-width:36px}
+#roomSidebar .room-music-dock{display:block!important;width:100%!important;margin:0!important}
+#roomSidebar .room-music-dock .music-toggle,
+#roomSidebar #onlineLeave{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100%!important;
+  min-height:48px;
+  margin:0!important;
+  white-space:normal;
+  text-align:center;
+  line-height:1.35
+}
+#roomSidebar .room-sidebar-head{width:100%;min-width:0}
+@media(max-width:600px){
+  #roomSidebar{left:8px;right:auto;width:calc(100vw - 16px);max-width:360px;padding:15px}
+  #roomSidebar .topline .big{font-size:24px!important}
+}
+
+/* Close button alignment and accessible tap target */
+#roomSidebar .room-sidebar-close{
+ display:grid!important;place-items:center!important;flex:0 0 38px;
+ width:38px!important;height:38px!important;min-width:38px;min-height:38px;
+ padding:0!important;line-height:1!important;text-align:center!important;
+ font-family:Arial,sans-serif;font-size:0!important;overflow:hidden
+}
+#roomSidebar .room-sidebar-close span{
+ display:block;width:100%;height:100%;font-size:23px;line-height:36px;
+ text-align:center;transform:none;margin:0;padding:0
+}
+
+.phase-countdown{display:inline-flex;align-items:center;gap:7px;margin-top:7px;padding:5px 10px;border:1px solid rgba(199,163,106,.28);border-radius:8px;background:rgba(7,6,9,.55);color:#e7d4aa;font:600 18px/1.1 ui-monospace,Consolas,monospace;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+.phase-countdown:before{content:"TIME";font:700 9px/1 Arial,sans-serif;letter-spacing:.18em;color:#a88b62}
+.phase-countdown.urgent{color:#f08c8c;border-color:rgba(190,65,77,.55);box-shadow:0 0 15px rgba(150,30,50,.16)}
+
+
+.timer-control-panel{margin:8px 0 12px!important;padding:12px 16px!important;border-color:rgba(199,163,106,.32)!important;background:linear-gradient(120deg,rgba(49,28,37,.96),rgba(17,13,19,.97))!important}
+.timer-main-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.timer-kicker{font-size:9px;letter-spacing:.2em;color:#bd9567;font-weight:800}
+.timer-phase{font:600 17px Georgia,serif;color:#f0dfc6;margin-top:3px}
+.timer-state{font-size:11px;color:#b8a9a4;margin-top:3px}
+.timer-main-row .phase-countdown{font-size:25px;padding:7px 12px;min-width:112px;justify-content:center;margin:0}
+.timer-host-controls{border-top:1px solid rgba(199,163,106,.18);margin-top:9px;padding-top:9px}
+.timer-settings-toggle{font-size:11px!important;padding:6px 10px!important;min-height:30px}
+.timer-settings-content{padding-top:10px}
+.timer-settings-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.timer-settings-grid label{font-size:11px}
+.timer-settings-grid input{width:100%;margin-top:4px;padding:8px 9px!important}
+.timer-actions{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap}
+.timer-actions button{flex:1;min-width:110px;padding:8px 12px!important}
+.timer-note{font-size:10px;color:#a99a90;line-height:1.45;margin:7px 0 0}
+@media(max-width:560px){.timer-settings-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.timer-settings-grid label{font-size:10px}.timer-main-row .phase-countdown{min-width:100px;font-size:22px}.timer-control-panel{padding:10px 12px!important}}
+
+
+/* === LANDING PAGE V13 === */
+.landing-header{min-height:430px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:76px 20px 48px;isolation:isolate;background:radial-gradient(ellipse at 50% 42%,rgba(116,28,52,.34),transparent 38%),linear-gradient(180deg,rgba(8,6,9,.12),rgba(8,6,9,.92))}
+.landing-header:before,.landing-header:after{top:57%;width:min(16vw,170px)}
+.landing-emblem{display:flex;align-items:center;gap:13px;margin-bottom:20px;color:var(--gold)}
+.landing-emblem span{width:48px;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
+.landing-emblem span:last-child{transform:scaleX(-1)}
+.landing-emblem b{display:grid;place-items:center;width:38px;height:38px;border:1px solid rgba(199,163,106,.65);transform:rotate(45deg);font:700 22px Georgia,serif}
+.landing-intro{margin-top:24px;color:#d6c4b9;font:italic 16px Georgia,serif;letter-spacing:.035em;text-align:center}
+.landing-scroll-cue{display:flex;align-items:center;gap:10px;margin-top:38px;color:#9d8588;font-size:9px;letter-spacing:.25em}
+.landing-scroll-cue span{width:24px;height:1px;background:var(--gold)}
+.landing-main{width:min(1120px,calc(100% - 32px));margin:0 auto 64px}
+.landing-section-heading{text-align:center;margin:34px 0 22px}
+.landing-section-heading>span{font-size:9px;letter-spacing:.3em;color:var(--gold);font-weight:800}
+.landing-section-heading h1{font:500 clamp(24px,4vw,34px) Georgia,serif;color:#f0e4d7;margin:10px 0}
+.landing-section-heading p{font-size:13px;color:#a99b9b;margin:0}
+.landing-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:18px;align-items:stretch}
+.landing-mode{margin:0;min-width:0;min-height:100%;padding:clamp(20px,3vw,32px);display:flex;flex-direction:column;overflow:hidden}
+.landing-mode:after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;right:-110px;top:110px;background:radial-gradient(circle,rgba(145,39,63,.17),transparent 68%);pointer-events:none}
+.online-mode{border-color:rgba(199,163,106,.4);background:linear-gradient(145deg,rgba(48,27,36,.96),rgba(16,12,17,.99) 72%)}
+.local-mode{background:linear-gradient(145deg,rgba(32,25,31,.96),rgba(14,12,16,.99) 72%)}
+.mode-topline{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mode-index{font:italic 26px Georgia,serif;color:rgba(199,163,106,.8)}
+.mode-tag{font-size:9px;letter-spacing:.15em;color:#b79a78;border:1px solid rgba(199,163,106,.28);border-radius:99px;padding:6px 9px}
+.mode-icon{font-size:34px;color:var(--gold);margin:24px 0 10px;text-shadow:0 0 28px rgba(199,163,106,.25)}
+.landing-mode h2{font-size:25px;margin:0 0 9px;color:#ead6b7}
+.mode-description{font-size:13px;line-height:1.8;color:#b8a9a8;max-width:520px;min-height:48px;margin:0 0 10px}
+.landing-mode .row{margin-top:6px}
+.landing-mode .actions{margin-top:16px}
+.landing-mode .actions button{min-height:48px}
+.landing-mode .mode-footnote{margin-top:auto;padding-top:20px;color:#927f80;font-size:9px;letter-spacing:.14em;display:flex;align-items:center;gap:8px}
+.status-dot{width:6px;height:6px;border-radius:50%;background:#c7a36a;box-shadow:0 0 10px rgba(199,163,106,.65)}
+.landing-message{min-height:18px}
+.local-start-button{margin-top:18px;min-height:48px}
+.landing-principles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0 0}
+.landing-principles>div{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;padding:15px 16px;border-top:1px solid rgba(199,163,106,.25);background:linear-gradient(90deg,rgba(45,25,34,.5),transparent)}
+.landing-principles span{grid-row:span 2;color:#a77b66;font:italic 18px Georgia,serif}
+.landing-principles strong{font-size:10px;letter-spacing:.18em;color:#d7c4b0}
+.landing-principles small{font-size:11px;color:#988b8d;margin-top:3px}
+footer{letter-spacing:.16em;color:#786b70}
+@media(max-width:760px){.landing-header{min-height:380px;padding-top:78px}.landing-grid{grid-template-columns:1fr}.landing-mode{min-height:0}.mode-description{min-height:0}.landing-principles{grid-template-columns:1fr;gap:6px}.landing-principles>div{padding:12px 14px}}
+@media(max-width:560px){.landing-main{width:calc(100% - 22px)}.landing-header{min-height:350px;padding-left:14px;padding-right:14px}.landing-intro{font-size:14px}.landing-section-heading{margin-top:28px}.mode-tag{font-size:8px;letter-spacing:.1em}}
+
+
+/* === ONLINE-ONLY LANDING === */
+.landing-grid.single-mode{grid-template-columns:minmax(0,760px);justify-content:center}
+.landing-grid.single-mode .online-mode{min-height:0}
+.landing-grid.single-mode .mode-description{min-height:0}
+@media(max-width:760px){.landing-grid.single-mode{grid-template-columns:1fr}}
+
+
+/* === MOCKUP-LED HOMEPAGE V15 === */
+:root{--gold:#d6ad68;--gold2:#f1cf91;--ink:#090708;--wine:#35151b}
+body{background:#080607;color:#f5eee6;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden}
+.site-nav{height:72px;width:100%;display:flex;align-items:center;gap:clamp(18px,3vw,54px);padding:0 clamp(18px,4vw,68px);background:linear-gradient(90deg,#100a0b,#090809 55%,#100a0b);border-bottom:1px solid rgba(205,157,103,.22);position:relative;z-index:20}
+.nav-brand{color:#f3e6d2;text-decoration:none;display:flex;flex-direction:column;line-height:.9;min-width:180px}
+.nav-brand>span{font:32px/ .88 Georgia,serif;letter-spacing:.02em}
+.nav-brand .brand-slash{color:#a51f2b;font-size:32px}
+.nav-brand small{font:10px Georgia,serif;letter-spacing:.12em;margin-left:22px;margin-top:5px}
+.nav-links{display:flex;align-items:center;gap:8px;height:100%;flex:1}
+.nav-link{height:100%;display:flex;align-items:center;gap:11px;padding:0 clamp(10px,1.6vw,25px);border-radius:0 0 9px 9px;background:transparent;color:#e7ded7;border:0;text-decoration:none;font-size:14px;white-space:nowrap}
+.nav-link span{font-size:21px;color:#f2e8dd}
+.nav-link.active,.nav-link:hover{background:linear-gradient(180deg,#25191a,#4b2925);color:#fff;transform:none}
+.nav-tools{display:flex;align-items:center;gap:16px;color:#e5d9ce;white-space:nowrap}
+.nav-language{display:flex;align-items:center;gap:7px;font-size:13px}
+.nav-language>span{font-size:21px}
+.nav-language button{background:transparent;border:0;padding:5px;color:#a99b91;font-size:12px}
+.nav-language button.active{color:#fff}
+ .nav-mute{display:grid;place-items:center;width:30px;height:30px;padding:0;border:1px solid rgba(199,163,106,.28);border-radius:50%;background:rgba(18,13,16,.42);color:#c7a36a;font-size:0;line-height:1;cursor:pointer;transition:all .18s;box-shadow:none}
+ .nav-mute svg{width:16px;height:16px;display:block;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+ .nav-mute:hover{border-color:rgba(199,163,106,.7);background:rgba(199,163,106,.09);color:#e2c48e;transform:none;box-shadow:0 0 12px rgba(199,163,106,.1)}
+ .nav-mute[aria-pressed="true"]{color:#8f8580;border-color:rgba(143,133,128,.28);background:rgba(18,13,16,.3)}
+.nav-divider{height:28px;width:1px;background:#47352f}
+.guest-chip{border:1px solid #725337;border-radius:30px;padding:8px 13px;font-size:13px}
+.mockup-home{width:100%;max-width:none;margin:0;min-height:calc(100vh - 72px);display:flex;flex-direction:column}
+.mockup-hero{width:100%;aspect-ratio:1671/802;min-height:620px;max-height:calc(100vh - 125px);position:relative;background:#0b0708 url("mafia-home-hero.jpg") center center/100% 100% no-repeat;overflow:hidden}
+.hero-cta-layer{position:absolute;inset:0}
+.hero-cta{position:absolute;top:42.6%;height:7.7%;border:0;border-radius:14px;background:transparent;color:transparent;font-size:0;box-shadow:none}
+.hero-cta:hover{background:rgba(255,255,255,.08);box-shadow:0 0 0 1px rgba(244,194,119,.55) inset;filter:none;transform:none}
+.hero-create{left:33.25%;width:15.85%}
+.hero-join{left:50.1%;width:16.9%}
+.mobile-hero-actions{display:none}
+.home-guide-cta{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:28px 18px 30px;background:linear-gradient(180deg,#100c10,#0b090b);border-top:1px solid rgba(199,163,106,.13);text-align:center}
+.home-guide-copy{display:flex;flex-direction:column;gap:6px;color:#b9aaa2;font:13px/1.7 Georgia,serif}
+.home-guide-kicker{font:700 9px system-ui,sans-serif;letter-spacing:.28em;color:#a98758}
+.home-guide-button{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:11px 19px;border:1px solid rgba(199,163,106,.42);border-radius:999px;background:linear-gradient(135deg,rgba(48,30,34,.85),rgba(19,14,18,.95));color:#dec69d;font-size:12px;letter-spacing:.035em;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+.home-guide-button:hover{border-color:rgba(199,163,106,.8);background:rgba(199,163,106,.1);transform:translateY(-1px);box-shadow:0 10px 28px rgba(0,0,0,.3)}
+.home-guide-button>span{font-size:15px;color:#c7a36a}
+.home-footer{min-height:48px;padding:10px clamp(18px,3.5vw,58px);display:flex;align-items:center;justify-content:space-between;background:#090809;border-top:1px solid rgba(205,157,103,.2);font-size:12px;color:#c9bdb3}
+.home-footer>span:last-child{display:flex;align-items:center;gap:9px}
+.ready-dot{width:9px;height:9px;background:#1cbd57;border-radius:50%;display:inline-block;box-shadow:0 0 10px #1cbd5780}
+.entry-modal,.guide-modal{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:18px}
+.entry-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.78);backdrop-filter:blur(7px)}
+.entry-dialog{position:relative;width:min(460px,100%);padding:34px 32px 26px;border:1px solid rgba(211,166,106,.48);border-radius:18px;background:radial-gradient(circle at 50% 0%,#392126,#151014 62%);box-shadow:0 28px 90px #000c}
+.modal-close{position:absolute;right:14px;top:12px;background:transparent;border:0;color:#d5c4b7;font-size:27px;padding:3px 10px}
+.modal-kicker{color:var(--gold);font-size:10px;letter-spacing:.3em;font-weight:800}
+.entry-dialog h2{margin:10px 0 8px;color:#f1d6ae;font:30px Georgia,serif}
+.entry-dialog .hint{margin:0 0 18px}
+.entry-form label{display:block;margin:13px 0 7px;color:#e3d2c4;font-size:13px}
+.entry-form input{width:100%;background:#0b090b;border:1px solid #59463e;border-radius:9px;padding:13px;color:white}
+.entry-form input:focus{border-color:var(--gold);outline:none}
+.entry-actions{display:flex;gap:10px;margin-top:20px}
+.entry-actions button{flex:1;min-height:46px}
+.entry-actions .gold{background:linear-gradient(135deg,#f1c77e,#c48c48);color:#1b110b}
+.join-code-field.hidden{display:none}
+.landing-message{min-height:18px;margin-top:12px}
+.modal-footnote{font-size:9px;letter-spacing:.15em;color:#a58b79;margin-top:18px}
+.guide-dialog{width:min(760px,100%)}
+.guide-dialog-full{max-height:min(88vh,900px);overflow:auto;overscroll-behavior:contain;padding:30px clamp(18px,3vw,34px)}
+.guide-dialog-full::-webkit-scrollbar{width:7px}.guide-dialog-full::-webkit-scrollbar-thumb{background:#654a3b;border-radius:8px}
+.guide-intro{color:#c8b8ae;font:italic 14px/1.85 Georgia,serif;margin:12px 0 24px;border-left:2px solid #a98758;padding:2px 0 2px 15px}
+.guide-chapter{margin-top:23px;padding-top:18px;border-top:1px solid rgba(199,163,106,.17)}
+.guide-chapter h3{display:flex;align-items:center;gap:10px;margin:0 0 14px;color:#e4c99f;font:600 18px Georgia,serif}
+.guide-chapter h3>span{color:#a98758;font:italic 20px Georgia,serif}
+.guide-prose{color:#c8bbb2;font-size:13px;line-height:1.85}
+.guide-prose p{margin:9px 0}.guide-prose strong{color:#e2c69a}
+.guide-roles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.guide-role{display:flex;gap:11px;padding:13px;border:1px solid rgba(199,163,106,.2);border-radius:11px;background:linear-gradient(145deg,rgba(43,29,34,.72),rgba(15,12,16,.86))}
+.guide-role-mark{flex:0 0 25px;color:#c7a36a;font-size:19px;text-align:center;padding-top:1px}
+.guide-role strong{color:#e5c99d;font:600 13px Georgia,serif;letter-spacing:.025em}
+.guide-role p,.guide-ending p{margin:6px 0 0;color:#bdb0aa;font-size:12px;line-height:1.75}
+.guide-note{margin:14px 0 0;color:#a99586;font-size:11px;line-height:1.7}
+.guide-ending{padding-bottom:8px}
+@media(max-width:620px){.guide-roles{grid-template-columns:1fr}.guide-dialog-full{padding:26px 16px 20px}.guide-chapter h3{font-size:16px}.home-guide-copy{max-width:340px}}
+
+.guide-steps{display:grid;gap:12px;margin-top:22px}
+.guide-steps>div{display:flex;align-items:center;gap:16px;padding:12px;border:1px solid #48342e;border-radius:10px;background:#100c0e}
+.guide-steps b{font:italic 22px Georgia,serif;color:var(--gold)}
+.guide-steps span{display:flex;flex-direction:column;gap:4px}
+.guide-steps strong{font-size:14px;color:#f0d8b6}
+.guide-steps small{font-size:12px;color:#b5a7a0}
+@media(max-width:1050px){
+ .site-nav{gap:16px;padding:0 18px}.nav-brand{min-width:145px}.nav-brand>span{font-size:27px}.nav-link{padding:0 11px;gap:7px;font-size:12px}.nav-tools{gap:8px}.guest-chip{padding:7px 9px}
+ .mockup-hero{min-height:560px}
+}
+@media(max-width:720px){
+ .site-nav{height:auto;min-height:62px;flex-wrap:wrap;padding:10px 14px;gap:8px}
+ .nav-brand{min-width:0;margin-right:auto}.nav-brand>span{font-size:24px}.nav-brand small{font-size:8px;margin-left:16px}
+ .nav-links{order:3;flex-basis:100%;height:42px;justify-content:space-between;gap:2px}
+ .nav-link{height:40px;padding:0 9px;font-size:11px;border-radius:7px}
+ .nav-link span{font-size:16px}
+ .nav-tools{gap:8px}.guest-chip{font-size:11px}
+ .mockup-home{min-height:calc(100vh - 112px)}
+ .mockup-hero{aspect-ratio:auto;height:calc(100vh - 190px);min-height:590px;max-height:790px;background-size:auto 100%;background-position:center top}
+ .hero-cta-layer{display:none}
+ .mobile-hero-actions{display:flex;position:absolute;left:7%;right:7%;top:44%;gap:9px}
+ .mobile-hero-actions button{flex:1;min-height:46px;padding:10px 8px;font-size:13px}
+ .mobile-hero-actions .gold{background:linear-gradient(135deg,#f1c77e,#c48c48);color:#1b110b}
+ .home-footer{font-size:10px;min-height:42px;padding:9px 12px}
+}
+@media(max-width:420px){
+ .nav-tools{font-size:11px}.nav-language{gap:3px}.nav-divider{height:22px}.guest-chip{padding:6px 7px}
+ .nav-link{padding:0 6px;font-size:10px}
+ .mockup-hero{min-height:620px}
+ .mobile-hero-actions{top:43%}
+}
+
+
+/* === HOME HERO CTA: crisp HTML buttons, independent from artwork === */
+.mockup-hero{isolation:isolate}
+.hero-cta-layer{
+  position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:center;
+  top:48%;left:50%;right:auto;bottom:auto;width:min(570px,calc(100% - 40px));
+  height:auto;transform:translateX(-50%);gap:14px;z-index:2;
+}
+.hero-cta{
+  position:relative;inset:auto;top:auto;left:auto;width:auto;height:auto;flex:1;
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  min-height:58px;padding:14px 22px;border-radius:12px;
+  font:700 16px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;
+  letter-spacing:.025em;color:#21150d;white-space:nowrap;
+  background:linear-gradient(135deg,#f2ce91 0%,#d5a45f 52%,#b98243 100%);
+  border:1px solid rgba(255,231,185,.9);
+  box-shadow:0 10px 28px rgba(0,0,0,.38),inset 0 1px rgba(255,255,255,.65);
+  text-shadow:0 1px rgba(255,255,255,.18);
+  transition:transform .18s ease,filter .18s ease,box-shadow .18s ease;
+}
+.hero-cta:hover{
+  color:#1d120d;background:linear-gradient(135deg,#ffe0a7,#dcae6e);
+  box-shadow:0 14px 34px rgba(0,0,0,.45),0 0 0 2px rgba(239,195,126,.2),inset 0 1px rgba(255,255,255,.8);
+  filter:none;transform:translateY(-2px);
+}
+.hero-cta:focus-visible{outline:3px solid #fff0cb;outline-offset:4px}
+.hero-join{
+  color:#f5e6d0;background:rgba(14,10,12,.78);
+  border:1px solid rgba(226,190,137,.85);
+  box-shadow:0 10px 28px rgba(0,0,0,.4),inset 0 1px rgba(255,255,255,.08);
+}
+.hero-join:hover{
+  color:#fff4e4;background:rgba(72,35,39,.94);
+  box-shadow:0 14px 34px rgba(0,0,0,.48),0 0 0 2px rgba(239,195,126,.18);
+}
+@media(max-width:720px){
+  .hero-cta-layer{display:none}
+  .mobile-hero-actions{top:49%;left:7%;right:7%;gap:10px}
+  .mobile-hero-actions button{
+    min-height:48px;border-radius:10px;font-size:13px;font-weight:700;
+    box-shadow:0 8px 22px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.24);
+  }
+  .mobile-hero-actions .secondary{background:rgba(14,10,12,.84);border:1px solid rgba(226,190,137,.85);color:#f5e6d0}
+}
+@media(max-width:420px){
+  .mobile-hero-actions{top:48%;left:6%;right:6%;gap:8px}
+  .mobile-hero-actions button{padding:10px 7px;font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  .hero-cta{transition:none}
+}
+
+
+/* === Guide shortcut positioned inside hero artwork === */
+.hero-guide-button{
+  position:absolute;z-index:3;left:50%;top:66%;transform:translate(-50%,-50%);
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  min-height:42px;padding:10px 22px;border:1px solid rgba(226,190,137,.72);
+  border-radius:10px;background:rgba(13,9,12,.76);backdrop-filter:blur(5px);
+  color:#f0dfc6;font:600 13px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;
+  letter-spacing:.025em;white-space:nowrap;box-shadow:0 8px 22px rgba(0,0,0,.35),inset 0 1px rgba(255,255,255,.06);
+  transition:background .18s,border-color .18s,box-shadow .18s;
+}
+.hero-guide-button>span{color:#c7a36a;font-size:15px}
+.hero-guide-button:hover{transform:translate(-50%,-50%);background:rgba(65,34,39,.9);border-color:#d9b77f;box-shadow:0 10px 26px rgba(0,0,0,.42),0 0 18px rgba(199,163,106,.12)}
+@media(max-width:720px){.hero-guide-button{top:67%;min-height:40px;padding:9px 18px;font-size:12px}}
+@media(max-width:420px){.hero-guide-button{top:67%;min-height:38px;padding:8px 16px;font-size:11px}}
+
+/* === TOWN VS MAFIA lobby redesign === */
+#onlineLobby.lobby-stage{position:relative;overflow:hidden;margin:0;padding:clamp(20px,3vw,38px);border:1px solid rgba(199,163,106,.3);border-radius:20px;background:linear-gradient(110deg,rgba(12,13,17,.94),rgba(24,13,18,.91)),url('mafia-lobby-bg.jpg') center/cover no-repeat;box-shadow:0 24px 65px rgba(0,0,0,.42)}
+#onlineLobby.lobby-stage:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 18% 20%,rgba(75,112,130,.15),transparent 42%),radial-gradient(ellipse at 86% 18%,rgba(133,43,56,.18),transparent 42%);mix-blend-mode:screen}
+.lobby-heading,.lobby-columns,.lobby-footer{position:relative;z-index:1}
+.lobby-heading{display:flex;justify-content:space-between;align-items:center;gap:20px;padding-bottom:22px;border-bottom:1px solid rgba(199,163,106,.22)}
+.lobby-eyebrow,.lobby-kicker{font-size:9px;letter-spacing:.22em;color:#bd9b6c;font-weight:800}
+.lobby-heading h2{margin:7px 0 3px;color:#f0dfc6;font:600 clamp(24px,3vw,34px) Georgia,serif;letter-spacing:.08em}
+.lobby-heading p{margin:0;color:#b7aaa4;font:italic 13px Georgia,serif}
+.lobby-room-code{min-width:145px;padding:12px 17px;border:1px solid rgba(199,163,106,.36);border-radius:12px;background:rgba(10,9,12,.64);text-align:center}
+.lobby-room-code span,.lobby-room-code small{display:block;color:#b6a18b;font-size:9px;letter-spacing:.14em}
+.lobby-room-code strong{display:block;margin:4px 0;color:#f0d5a6;font:700 25px/1.2 Georgia,serif;letter-spacing:.15em}
+.lobby-room-code small{font-size:10px;letter-spacing:0}
+.lobby-columns{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(280px,.88fr);gap:clamp(18px,3vw,34px);padding:24px 0}
+.lobby-section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.lobby-section-head h3{margin:4px 0 0;color:#f0e2d2;font:600 19px Georgia,serif}
+.lobby-live,.lobby-lock{font-size:9px;letter-spacing:.13em;color:#c4b29b}
+.lobby-live{display:flex;align-items:center;gap:6px}.lobby-live i{width:7px;height:7px;border-radius:50%;background:#79b58a;box-shadow:0 0 10px #79b58a}
+.lobby-lock{padding:5px 8px;border:1px solid rgba(199,163,106,.28);border-radius:20px;color:#c7a36a}
+.lobby-roster-frame{padding:14px;border:1px solid rgba(179,157,131,.2);border-radius:14px;background:rgba(8,10,13,.68);backdrop-filter:blur(8px)}
+.lobby-roster-topline{display:flex;justify-content:space-between;margin-bottom:12px;color:#8e969a;font-size:9px;letter-spacing:.14em}
+#onlinePlayers.lobby-players{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.lobby-players .player{min-width:0;display:flex;flex-direction:column;gap:5px;padding:12px;border:1px solid rgba(199,163,106,.2);border-radius:10px;background:linear-gradient(135deg,rgba(38,31,32,.86),rgba(15,16,19,.9));color:#e9ddce}
+.lobby-players .player>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:650}
+.lobby-players .player .hint{font-size:10px;color:#9eb59f}
+.lobby-players .player.dead{opacity:.45}
+.lobby-empty-note{margin-top:12px;color:#817b79;font-size:11px;text-align:center}
+.lobby-quote{margin:17px 4px 0;color:#b7a38e;font:italic 13px/1.7 Georgia,serif}
+.lobby-config{padding:17px;border:1px solid rgba(199,163,106,.23);border-radius:14px;background:linear-gradient(150deg,rgba(49,27,33,.68),rgba(12,11,15,.82));backdrop-filter:blur(8px)}
+.lobby-host-settings select{width:100%;margin:7px 0 14px;padding:11px 12px;border:1px solid rgba(199,163,106,.3);border-radius:9px;background:#171216;color:#f0dfc6}
+.lobby-field-label{display:block;color:#d4c2ad;font-size:12px}
+.lobby-role-picker{margin:0;padding:13px;border-color:rgba(199,163,106,.2);background:rgba(9,8,11,.48)}
+.lobby-role-picker>label{color:#e2c69a;font-size:12px;font-weight:700}
+.lobby-help{margin:5px 0 10px;color:#988c85;font-size:10px}
+.lobby-role-picker .role-checks{grid-template-columns:1fr;gap:6px}
+.lobby-role-picker .role-check{padding:9px;border-color:rgba(199,163,106,.17);background:rgba(24,19,23,.86)}
+.lobby-role-picker .role-check span{font-size:12px;color:#d9c9b7}
+.lobby-start-button{width:100%;margin-top:15px;padding:14px;border:1px solid #d5b47d;border-radius:10px;background:linear-gradient(135deg,#e3c18a,#a87843);color:#211610;font-weight:800;letter-spacing:.06em;box-shadow:0 8px 22px rgba(0,0,0,.3)}
+.lobby-start-button:disabled{filter:grayscale(.8);opacity:.55}
+.lobby-guest-wait{padding:30px 12px;text-align:center;color:#c7a36a}
+.lobby-guest-wait>span{font-size:30px}.lobby-guest-wait strong{display:block;margin:10px 0;color:#e8d6bd;font:600 17px Georgia,serif}.lobby-guest-wait p{margin:0;color:#a99b91;font-size:12px;line-height:1.8}
+.lobby-footer{display:flex;justify-content:space-between;gap:12px;padding-top:14px;border-top:1px solid rgba(199,163,106,.2);color:#968a82;font-size:10px}
+.lobby-footer span:first-child{color:#c7a36a;font-weight:800;letter-spacing:.17em}.lobby-footer b{color:#d9c8b5;margin:0 5px}
+@media(max-width:760px){#onlineLobby.lobby-stage{padding:18px 14px}.lobby-heading{align-items:flex-start;flex-direction:column}.lobby-room-code{width:100%;box-sizing:border-box}.lobby-columns{grid-template-columns:1fr;gap:17px;padding:18px 0}.lobby-heading h2{font-size:25px}.lobby-footer{flex-direction:column}.lobby-quote{font-size:12px}}
+@media(max-width:420px){#onlinePlayers.lobby-players{grid-template-columns:1fr}.lobby-room-code strong{font-size:22px}}
+
+/* === CLEAN LOBBY / IMAGE-FIRST PASS === */
+#onlineLobby.lobby-stage{
+ padding:clamp(18px,2.4vw,30px);
+ border-color:rgba(199,163,106,.22);
+ border-radius:16px;
+ background:linear-gradient(110deg,rgba(8,10,14,.58),rgba(20,10,15,.52)),url('mafia-lobby-bg.jpg') center/cover no-repeat;
+ box-shadow:0 16px 44px rgba(0,0,0,.28)
+}
+#onlineLobby.lobby-stage:before{
+ background:linear-gradient(90deg,rgba(5,8,12,.16),transparent 55%,rgba(18,5,10,.14));
+ mix-blend-mode:normal
+}
+.lobby-heading{padding-bottom:16px;border-bottom-color:rgba(230,210,180,.16)}
+.lobby-eyebrow,.lobby-kicker{font-size:9px;letter-spacing:.16em;color:#d2b27d}
+.lobby-heading h2{font-size:clamp(23px,2.6vw,31px);letter-spacing:.06em;text-shadow:0 2px 14px #0009}
+.lobby-heading p{font-size:12px;color:#d0c4b8}
+.lobby-room-code{min-width:132px;padding:9px 13px;border-color:rgba(220,190,145,.3);background:rgba(8,9,12,.42);backdrop-filter:blur(8px)}
+.lobby-room-code strong{font-size:22px}
+.lobby-columns{gap:clamp(14px,2vw,24px);padding:18px 0}
+.lobby-section-head{margin-bottom:10px}
+.lobby-section-head h3{font-size:17px}
+.lobby-roster-frame,.lobby-config{
+ border-color:rgba(230,210,180,.2);
+ background:rgba(8,10,13,.42);
+ backdrop-filter:blur(9px);
+ box-shadow:0 8px 24px rgba(0,0,0,.12)
+}
+.lobby-roster-frame{padding:11px}
+.lobby-roster-topline{margin-bottom:9px;font-size:8px}
+#onlinePlayers.lobby-players{gap:7px}
+.lobby-players .player{padding:9px 11px;border-color:rgba(220,190,145,.18);background:rgba(15,16,20,.48);backdrop-filter:blur(5px)}
+.lobby-players .player>span:first-child{font-size:12px}
+.lobby-empty-note{margin-top:9px;font-size:10px;color:#c0b5aa}
+.lobby-quote{margin:12px 2px 0;font-size:12px;color:#d0bda5}
+.lobby-config{padding:14px}
+.lobby-lock{font-size:8px}
+.lobby-host-settings select{background:rgba(10,10,14,.72);border-color:rgba(220,190,145,.25);padding:9px 11px}
+.lobby-role-picker{padding:10px;background:rgba(8,8,11,.36)}
+.lobby-role-picker .role-check{padding:7px 9px;background:rgba(20,17,20,.52)}
+.lobby-role-picker .role-check span{font-size:11px}
+.lobby-start-button{margin-top:11px;padding:11px;border-radius:8px;box-shadow:0 5px 16px rgba(0,0,0,.2)}
+.lobby-guest-wait{padding:22px 10px}
+.lobby-guest-wait>span{font-size:25px}
+.lobby-guest-wait strong{font-size:15px}
+.lobby-guest-wait p{font-size:11px}
+.lobby-footer{padding-top:11px;border-top-color:rgba(230,210,180,.16);font-size:9px;color:#c0b5aa}
+@media(max-width:760px){
+ #onlineLobby.lobby-stage{padding:15px 12px;background-position:center;background-attachment:scroll}
+ .lobby-heading{gap:12px}
+ .lobby-columns{gap:13px;padding:14px 0}
+ .lobby-config{padding:12px}
+}
+
+/* === ROOM LAYOUT REBALANCE === */
+body.online-room-active{
+ background:
+  linear-gradient(180deg,rgba(7,7,11,.42),rgba(7,7,11,.72)),
+  url('mafia-lobby-bg.jpg') center center/cover fixed no-repeat,
+  #09070a;
+}
+#onlineGame .online-dashboard{
+ grid-template-columns:minmax(0,1.85fr) minmax(290px,.78fr);
+ gap:clamp(12px,1.6vw,22px);
+ width:100%;
+}
+#onlineGame .online-main-column,#onlineGame .online-side-column{gap:12px}
+#onlineLobby.lobby-stage{
+ min-height:calc(100vh - 64px);
+ background:linear-gradient(110deg,rgba(8,10,14,.48),rgba(20,10,15,.38));
+ border-color:rgba(220,190,145,.22);
+}
+#onlineLobby.lobby-stage:before{background:linear-gradient(90deg,rgba(5,8,12,.1),transparent 58%,rgba(18,5,10,.1))}
+#onlineGame .online-side-column{align-content:start}
+#onlineGame .timer-control-panel{
+ position:sticky;top:16px;
+ background:linear-gradient(135deg,rgba(24,18,24,.78),rgba(9,10,14,.72))!important;
+ border-color:rgba(220,190,145,.28)!important;
+ backdrop-filter:blur(14px);
+ box-shadow:0 12px 36px rgba(0,0,0,.2);
+}
+#onlineGame .online-side-column .panel{background-color:rgba(12,12,17,.66);backdrop-filter:blur(12px)}
+#onlineGame .online-event-log{background:rgba(12,12,17,.7);backdrop-filter:blur(12px)}
+@media(max-width:820px){
+ body.online-room-active{background-attachment:scroll}
+ #onlineGame .online-dashboard{grid-template-columns:minmax(0,1fr)}
+ #onlineLobby.lobby-stage{min-height:0}
+ #onlineGame .timer-control-panel{position:relative;top:auto}
+}
+
+/* === Full-screen online room view === */
+body.online-room-active{min-height:100vh;overflow-x:hidden;background:#09070a}
+body.online-room-active>.site-nav,
+body.online-room-active>.mockup-home,
+body.online-room-active>.landing-principles,
+body.online-room-active>footer{display:none!important}
+body.online-room-active #onlineGame{
+  display:block!important;position:relative;width:100%;max-width:none;
+  min-height:100vh;margin:0;padding:clamp(16px,2.4vw,34px);
+  box-sizing:border-box;background:
+    radial-gradient(ellipse at 50% 0%,rgba(75,35,43,.24),transparent 48%),
+    linear-gradient(180deg,#100b10 0%,#09070a 100%);
+}
+body.online-room-active #onlineGame>.panel,
+body.online-room-active #onlineGame .panel{box-sizing:border-box}
+body.online-room-active #roomSidebarToggle{position:fixed;z-index:90}
+body.online-room-active #roomSidebar{position:fixed;z-index:100}
+body.online-room-active #roomSidebarBackdrop{position:fixed;z-index:95}
+body.online-room-active #phaseCurtain{position:fixed;z-index:120}
+@media(max-width:720px){
+ body.online-room-active #onlineGame{padding:68px 12px 20px}
+}
+
+
+/* === THE GATHERING / APPROVED LOBBY DESIGN === */
+body.online-room-active{
+ background:
+  linear-gradient(180deg,rgba(4,5,8,.22),rgba(4,5,8,.54)),
+  url('mafia-lobby-bg.jpg') center center/cover fixed no-repeat,
+  #08070a;
+}
+body.online-room-active #onlineGame{width:100%;max-width:none;margin:0;padding:0 14px 28px}
+body.online-room-active .room-sidebar-toggle{left:18px;right:auto;top:14px}
+#onlineGame .online-dashboard{
+ grid-template-columns:minmax(0,2.05fr) minmax(300px,.95fr);
+ gap:18px;
+ align-items:start;
+}
+#onlineGame .online-main-column,#onlineGame .online-side-column{gap:14px}
+#onlineLobby.lobby-stage{
+ min-height:calc(100vh - 88px);
+ padding:clamp(22px,2.4vw,34px);
+ border:1px solid rgba(220,190,145,.34);
+ border-radius:18px;
+ background:linear-gradient(110deg,rgba(8,7,10,.78),rgba(12,8,12,.62)),url('mafia-lobby-bg.jpg') center/cover no-repeat;
+ box-shadow:0 18px 52px rgba(0,0,0,.34);
+}
+#onlineLobby.lobby-stage:before{
+ background:linear-gradient(90deg,rgba(4,5,8,.12),transparent 58%,rgba(16,5,10,.12));
+ mix-blend-mode:normal;
+}
+.lobby-heading{
+ align-items:center;
+ gap:24px;
+ padding:12px 4px 22px;
+ border-bottom:1px solid rgba(224,196,153,.22);
+}
+.lobby-heading h2{
+ margin:8px 0 4px;
+ font:600 clamp(28px,3vw,42px)/1.05 Georgia,serif;
+ letter-spacing:.055em;
+ color:#f4e7d4;
+ text-shadow:0 3px 18px #000;
+}
+.lobby-heading p{font-size:13px;color:#d7c5b2}
+.lobby-eyebrow,.lobby-kicker{font-size:9px;letter-spacing:.22em;color:#d7b77d}
+.lobby-room-code{
+ min-width:168px;
+ padding:13px 17px;
+ border-color:rgba(218,184,128,.38);
+ background:rgba(5,6,9,.58);
+ backdrop-filter:blur(12px);
+}
+.lobby-room-code strong{font-size:26px;letter-spacing:.16em}
+.lobby-columns{
+ grid-template-columns:minmax(0,1.12fr) minmax(330px,.88fr);
+ gap:16px;
+ padding:20px 0 22px;
+}
+.lobby-section-head{margin-bottom:13px}
+.lobby-section-head h3{font-size:19px;color:#f0dfca}
+.lobby-roster-frame,.lobby-config{
+ border:1px solid rgba(225,196,153,.27);
+ border-radius:15px;
+ background:rgba(8,8,12,.68);
+ backdrop-filter:blur(12px);
+ box-shadow:0 12px 30px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.025);
+}
+.lobby-roster-frame{padding:15px}
+.lobby-roster-topline{font-size:9px;margin-bottom:13px}
+#onlinePlayers.lobby-players{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.lobby-players .player{
+ min-height:58px;
+ padding:12px 13px;
+ border-radius:11px;
+ border-color:rgba(220,190,145,.25);
+ background:linear-gradient(135deg,rgba(43,34,34,.78),rgba(13,14,18,.78));
+}
+.lobby-players .player>span:first-child{font-size:13px}
+.lobby-players .player .hint{font-size:10px}
+.lobby-empty-note{font-size:10px;margin-top:12px}
+.lobby-quote{margin:16px 4px 0;font-size:13px;color:#d5bfa3}
+.lobby-config{padding:16px}
+.lobby-config .lobby-section-head h3{font-size:18px}
+.lobby-host-settings select{
+ margin:8px 0 14px;
+ padding:11px 12px;
+ border-color:rgba(220,190,145,.35);
+ background:rgba(5,6,9,.84);
+}
+.lobby-role-picker{padding:13px;border-color:rgba(220,190,145,.25);background:rgba(5,6,9,.48)}
+.lobby-role-picker .role-check{padding:9px 10px;border-color:rgba(220,190,145,.22);background:rgba(28,23,25,.78)}
+.lobby-role-picker .role-check span{font-size:12px}
+.lobby-start-button{
+ margin-top:14px;
+ padding:14px 16px;
+ border:1px solid #e1bd80;
+ border-radius:10px;
+ background:linear-gradient(135deg,#f0d29a,#b8864c);
+ color:#20160f;
+ font-size:15px;
+ letter-spacing:.04em;
+ box-shadow:0 8px 22px rgba(0,0,0,.3),inset 0 1px rgba(255,255,255,.4);
+}
+.lobby-footer{padding-top:14px;border-top-color:rgba(224,196,153,.22);font-size:10px}
+#onlineGame .timer-control-panel{
+ position:sticky;top:16px;
+ margin:0!important;
+ padding:18px 20px!important;
+ border:1px solid rgba(220,190,145,.34)!important;
+ border-radius:17px;
+ background:linear-gradient(145deg,rgba(25,19,25,.88),rgba(8,9,13,.84))!important;
+ backdrop-filter:blur(14px);
+ box-shadow:0 16px 42px rgba(0,0,0,.3);
+}
+#onlineGame .timer-main-row{gap:14px;align-items:center}
+#onlineGame .timer-phase{font-size:21px}
+#onlineGame .timer-main-row .phase-countdown{font-size:28px;min-width:130px;padding:12px 15px}
+#onlineGame .timer-host-controls{margin-top:14px;padding-top:12px}
+#onlineGame .timer-settings-toggle,#onlineGame #timerPauseResume{min-height:38px;padding:8px 13px!important}
+#onlineGame .timer-actions{gap:8px}
+#onlineGame .timer-actions button{min-width:0}
+@media(max-width:980px){
+ #onlineGame .online-dashboard{grid-template-columns:minmax(0,1fr) minmax(270px,.78fr);gap:12px}
+ .lobby-columns{grid-template-columns:minmax(0,1fr) minmax(290px,.9fr)}
+}
+@media(max-width:820px){
+ body.online-room-active{background-attachment:scroll}
+ body.online-room-active #onlineGame{padding:0 10px 20px}
+ #onlineGame .online-dashboard{grid-template-columns:minmax(0,1fr)}
+ #onlineLobby.lobby-stage{min-height:0;padding:18px 14px}
+ #onlineGame .timer-control-panel{position:relative;top:auto}
+ .lobby-columns{grid-template-columns:minmax(0,1fr);gap:14px}
+}
+@media(max-width:560px){
+ .lobby-heading{align-items:flex-start;flex-direction:column}
+ .lobby-room-code{width:100%;box-sizing:border-box}
+ #onlinePlayers.lobby-players{grid-template-columns:1fr}
+ #onlineGame .timer-main-row .phase-countdown{min-width:110px;font-size:23px}
+}
+
+
+/* === LOBBY SPACING + ROOM CODE COPY === */
+#onlineGame{padding-top:18px!important}
+#onlineLobby.lobby-stage{margin-top:14px!important}
+.lobby-heading{padding-top:10px!important;border-bottom:0!important}
+.lobby-room-code{display:flex;flex-direction:column;align-items:center;gap:2px}
+.lobby-room-code strong{border:0!important;box-shadow:none!important;text-decoration:none!important;position:relative}
+.lobby-room-code strong:before,.lobby-room-code strong:after{display:none!important;content:none!important}
+.lobby-copy-code{
+ margin-top:8px;padding:6px 12px;min-height:28px;
+ border:1px solid rgba(218,184,128,.42);border-radius:7px;
+ background:rgba(199,163,106,.1);color:#e5c994;
+ font:600 10px/1.2 inherit;letter-spacing:.06em;cursor:pointer;
+ transition:background .18s,border-color .18s,transform .18s;
+}
+.lobby-copy-code:hover{background:rgba(199,163,106,.22);border-color:#d8b77f;transform:translateY(-1px)}
+.lobby-copy-code.copied{color:#b8d8bd;border-color:rgba(126,181,138,.55);background:rgba(75,130,87,.16)}
+@media(max-width:760px){#onlineGame{padding-top:12px!important}.lobby-room-code{align-items:center}}
+
+
+/* === FULL-VIEWPORT LOBBY BACKGROUND FIX === */
+html:has(body.online-room-active),body.online-room-active{
+ width:100%;min-height:100%;margin:0;
+}
+body.online-room-active{
+ min-height:100vh;
+ background:
+  linear-gradient(90deg,rgba(5,6,9,.48),rgba(5,6,9,.34)),
+  url('mafia-lobby-bg.jpg') center center/cover fixed no-repeat!important;
+}
+body.online-room-active #onlineGame{
+ width:100vw!important;max-width:none!important;min-height:100vh!important;
+ margin:0!important;padding:18px 14px 28px!important;
+ box-sizing:border-box!important;
+ background:transparent!important;
+}
+body.online-room-active #onlineGame .online-dashboard{
+ width:100%;max-width:none;margin:0 auto;
+ grid-template-columns:minmax(0,2.05fr) minmax(300px,.95fr);
+}
+body.online-room-active #onlineLobby.lobby-stage{
+ width:100%;min-height:calc(100vh - 64px);box-sizing:border-box;
+ background:linear-gradient(110deg,rgba(8,7,10,.58),rgba(12,8,12,.42))!important;
+ backdrop-filter:blur(2px);
+}
+body.online-room-active #onlineLobby.lobby-stage:before{
+ background:linear-gradient(90deg,rgba(4,5,8,.08),transparent 58%,rgba(16,5,10,.08))!important;
+}
+@media(max-width:820px){
+ body.online-room-active{background-attachment:scroll!important}
+ body.online-room-active #onlineGame{width:100%!important;padding:64px 10px 20px!important}
+ body.online-room-active #onlineLobby.lobby-stage{min-height:0}
+}
+
+
+/* === REMOVE HEAVY LOBBY HERO PANEL === */
+body.online-room-active #onlineLobby.lobby-stage{
+ background:transparent!important;
+ border-color:transparent!important;
+ box-shadow:none!important;
+ backdrop-filter:none!important;
+}
+body.online-room-active #onlineLobby.lobby-stage:before{display:none!important}
+body.online-room-active .lobby-heading{
+ background:transparent!important;
+ border-bottom:0!important;
+}
+body.online-room-active .lobby-heading h2,
+body.online-room-active .lobby-heading p,
+body.online-room-active .lobby-eyebrow{
+ text-shadow:0 2px 12px rgba(0,0,0,.9);
+}
+
+
+/* === RECOMPOSE LOBBY INTO HERO / GUESTS / SETTINGS GRID === */
+@media(min-width:821px){
+ body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineGame .online-dashboard{
+  display:grid;
+  grid-template-columns:repeat(12,minmax(0,1fr));
+  grid-template-rows:auto auto auto;
+  gap:16px 18px;
+  align-items:start;
+ }
+ body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineGame .online-main-column,
+ body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineGame .online-side-column,
+ body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineLobby{
+  display:contents;
+ }
+ body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineLobby>.lobby-heading{
+  grid-column:1 / 9;grid-row:1;
+  min-height:170px;margin:0;padding:28px 22px 18px 28px;
+  display:flex;justify-content:space-between;align-items:center;gap:20px;
+ }
+ body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineGame #onlineTimerPanel{
+  grid-column:9 / 13;grid-row:1;
+  position:relative;top:auto;align-self:start;
+  margin:0!important;min-height:142px;
+ }
+ body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineLobby>.lobby-columns{
+  grid-column:1 / 9;grid-row:2;
+  display:grid;grid-template-columns:minmax(0,1.12fr) minmax(320px,.88fr);
+  gap:16px;align-items:start;padding:0;margin:0;
+ }
+ body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineLobby>.lobby-footer{
+  grid-column:1 / 9;grid-row:3;margin-top:0;
+ }
+ body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineGame .online-event-log{
+  grid-column:1 / 9;grid-row:4;
+ }
+ body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineGame #onlinePlay,
+ body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineGame #onlineHostActionStatus,
+ body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineGame #onlineForensicPanel{
+  display:none!important;
+ }
+ body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineLobby .lobby-roster-frame,
+ body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineLobby .lobby-config{
+  height:100%;box-sizing:border-box;
+ }
+ body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineLobby .lobby-players{
+  grid-template-columns:1fr;
+ }
+}
+@media(max-width:820px){
+ body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineGame .online-dashboard{
+  display:grid;grid-template-columns:minmax(0,1fr);gap:12px;
+ }
+ body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineGame .online-main-column,
+ body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineGame .online-side-column{
+  display:grid;
+ }
+ body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineLobby{display:block}
+ body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineLobby>.lobby-heading,
+ body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineLobby>.lobby-columns,
+ body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineLobby>.lobby-footer{
+  grid-column:auto;grid-row:auto;
+ }
+}
+
+
+/* === FINAL LOBBY ALIGNMENT PASS === */
+@media(min-width:821px){
+ body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineGame{
+  padding:22px clamp(22px,2.4vw,42px) 30px!important;
+ }
+ body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineGame .online-dashboard{
+  width:100%;max-width:1760px;margin:0 auto;
+  padding:0;box-sizing:border-box;
+  grid-template-columns:repeat(12,minmax(0,1fr));
+  column-gap:clamp(14px,1.25vw,22px);
+  row-gap:18px;
+ }
+ body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineLobby>.lobby-heading{
+  grid-column:1 / 9;grid-row:1;
+  min-height:158px;box-sizing:border-box;
+  padding:24px 24px 18px!important;
+  margin:0!important;
+  align-items:center;
+ }
+ body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineGame #onlineTimerPanel{
+  grid-column:9 / 13;grid-row:1;
+  min-height:142px;box-sizing:border-box;
+  margin:0!important;
+ }
+ body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineLobby>.lobby-columns{
+  grid-column:1 / 9;grid-row:2;
+  display:grid;
+  grid-template-columns:minmax(0,1.05fr) minmax(330px,.95fr);
+  gap:clamp(14px,1.25vw,20px);
+  align-items:stretch;
+  margin:0!important;padding:0 10px!important;
+  box-sizing:border-box;
+ }
+ body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineLobby .lobby-roster,
+ body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineLobby .lobby-config{
+  min-width:0;align-self:stretch;
+ }
+ body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineLobby .lobby-roster-frame,
+ body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineLobby .lobby-config{
+  border-radius:15px;
+ }
+ body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineLobby>.lobby-footer{
+  grid-column:1 / 9;grid-row:3;
+  margin:0 10px!important;padding-top:13px!important;
+ }
+ body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineGame .online-event-log{
+  grid-column:1 / 9;grid-row:4;
+  margin:0 10px!important;
+ }
+}
+@media(max-width:820px){
+ body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineGame{
+  padding:68px 14px 22px!important;
+ }
+ body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineGame .online-dashboard{
+  padding:0;gap:14px;
+ }
+ body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineLobby>.lobby-heading{
+  padding:18px 14px!important;margin:0 0 12px!important;
+ }
+ body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineLobby>.lobby-columns{
+  padding:0 4px!important;
+ }
+ body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineLobby>.lobby-footer{
+  margin:0 4px!important;
+ }
+}
+
+
+/* === STABLE LOBBY GRID: RESET EXPERIMENTAL PLACEMENT === */
+body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineGame{
+ width:100%!important;max-width:none!important;
+ padding:24px clamp(18px,2.2vw,38px) 30px!important;
+ box-sizing:border-box!important;
+}
+body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineGame .online-dashboard{
+ display:grid!important;
+ grid-template-columns:minmax(0,1.7fr) minmax(310px,.9fr)!important;
+ grid-template-rows:auto!important;
+ gap:18px!important;
+ width:100%;max-width:1680px;margin:0 auto!important;
+ align-items:start!important;
+}
+body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineGame .online-main-column,
+body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineGame .online-side-column{
+ display:flex!important;flex-direction:column!important;
+ gap:16px!important;min-width:0;align-items:stretch!important;
+}
+body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineLobby{
+ display:block!important;position:relative!important;
+ width:100%!important;min-width:0;min-height:0!important;
+ margin:0!important;padding:0!important;
+ background:transparent!important;border:0!important;
+ border-radius:0!important;box-shadow:none!important;
+}
+body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineLobby:before{display:none!important}
+body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineLobby>.lobby-heading{
+ display:flex!important;flex-direction:row!important;
+ align-items:center!important;justify-content:space-between!important;
+ gap:20px!important;min-height:150px!important;
+ margin:0 0 16px!important;padding:18px 18px 18px 22px!important;
+ border:1px solid rgba(219,184,128,.3)!important;
+ border-radius:16px!important;
+ background:linear-gradient(110deg,rgba(8,8,12,.82),rgba(8,8,12,.58))!important;
+ backdrop-filter:blur(10px);
+ box-shadow:0 12px 32px rgba(0,0,0,.2);
+}
+body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineLobby .lobby-heading h2{
+ font-size:clamp(28px,3vw,42px)!important;
+}
+body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineLobby .lobby-room-code{
+ flex:0 0 165px;min-width:165px;box-sizing:border-box;
+}
+body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineLobby>.lobby-columns{
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+ gap:16px!important;align-items:start!important;
+ margin:0!important;padding:0!important;
+}
+body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineLobby .lobby-roster,
+body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineLobby .lobby-config{
+ width:100%;min-width:0;min-height:0!important;height:auto!important;
+ align-self:start!important;box-sizing:border-box;
+}
+body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineLobby .lobby-roster-frame{
+ height:auto!important;min-height:120px!important;
+ padding:14px!important;
+}
+body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineLobby .lobby-players{
+ grid-template-columns:1fr!important;
+}
+body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineLobby .lobby-config{
+ padding:16px!important;
+}
+body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineLobby>.lobby-footer{
+ margin:16px 0 0!important;padding:12px 4px 0!important;
+}
+body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineGame #onlineTimerPanel{
+ display:block!important;position:relative!important;top:auto!important;
+ width:100%!important;min-height:140px!important;
+ margin:0!important;align-self:start!important;
+}
+body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineGame .online-event-log{
+ display:none!important;
+}
+body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineGame #onlinePlay,
+body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineGame #onlineHostActionStatus,
+body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineGame #onlineForensicPanel{
+ display:none!important;
+}
+@media(max-width:900px){
+ body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineGame .online-dashboard{
+  grid-template-columns:minmax(0,1fr)!important;
+ }
+ body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineGame .online-side-column{order:-1}
+ body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineGame #onlineTimerPanel{position:relative!important}
+}
+@media(max-width:640px){
+ body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineGame{padding:68px 12px 20px!important}
+ body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineLobby>.lobby-heading{
+  flex-direction:column!important;align-items:stretch!important;padding:16px!important;
+ }
+ body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineLobby .lobby-room-code{width:100%;flex-basis:auto}
+ body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineLobby>.lobby-columns{
+  grid-template-columns:minmax(0,1fr)!important;
+ }
+}
+
+
+/* === REMOVE THE TWO HORIZONTAL RULES IN LOBBY HEADER === */
+body.online-room-active #onlineLobby .lobby-heading{
+ border-bottom:0!important;
+ box-shadow:none!important;
+}
+body.online-room-active #onlineLobby .lobby-heading:after{
+ content:none!important;display:none!important;
+}
+body.online-room-active #onlineLobby .lobby-room-code{
+ border-top:1px solid rgba(199,163,106,.36)!important;
+}
+body.online-room-active #onlineLobby .lobby-room-code:before,
+body.online-room-active #onlineLobby .lobby-room-code:after,
+body.online-room-active #onlineLobby .lobby-room-code strong:before,
+body.online-room-active #onlineLobby .lobby-room-code strong:after,
+body.online-room-active #onlineLobby .lobby-room-code small:before,
+body.online-room-active #onlineLobby .lobby-room-code small:after{
+ content:none!important;display:none!important;border:0!important;
+}
+body.online-room-active #onlineLobby #onlineCount{
+ border:0!important;border-top:0!important;border-bottom:0!important;
+ box-shadow:none!important;outline:0!important;
+}
+
+
+/* === ROOM MENU SAFE ZONE: KEEP TOGGLE CLEAR OF LOBBY FRAME === */
+body.online-room-active #roomSidebarToggle{
+ position:fixed!important;
+ top:12px!important;left:14px!important;right:auto!important;
+ z-index:1200!important;
+}
+@media(min-width:821px){
+ body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineGame{
+  padding-top:76px!important;
+ }
+}
+@media(max-width:820px){
+ body.online-room-active #roomSidebarToggle{
+  top:10px!important;left:10px!important;
+ }
+ body.online-room-active:has(#onlineLobby:not(.hidden)) #onlineGame{
+  padding-top:68px!important;
+ }
+}
+
+</style>
+</head>
+<body>
+
+<nav class="site-nav" id="home">
+  <a class="nav-brand" href="#home" aria-label="MAFIA The Last Night home"><span>MAFIA<span class="brand-slash">╱</span></span><small>THE LAST NIGHT</small></a>
+  <div class="nav-links">
+    <a class="nav-link active" href="#home"><span>⌂</span> หน้าแรก</a>
+    <button class="nav-link" type="button" data-open-entry="create"><span>♧</span> เล่นเกม</button>
+    <button class="nav-link" type="button" id="openGuide"><span>▤</span> คู่มือการเล่น</button>
+    <a class="nav-link" href="#features"><span>♧</span> อัปเดต</a>
+  </div>
+  <div class="nav-tools">
+    <div class="nav-language"><span>◎</span><button id="langTH" type="button" class="active">ไทย</button><button id="langEN" type="button">EN</button></div><button type="button" id="masterMute" class="nav-mute" aria-label="ปิดเสียงทั้งหมด" title="ปิดเสียงทั้งหมด" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4z"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a9 9 0 0 1 0 11"/></svg></button>
+    <span class="nav-divider"></span><span class="guest-chip">♙ ผู้เยี่ยมชม</span>
+  </div>
+</nav>
+<main class="mockup-home">
+  <section class="mockup-hero" aria-label="MAFIA The Last Night">
+    <div class="hero-cta-layer">
+      <button type="button" class="hero-cta hero-create" data-open-entry="create" aria-label="สร้างห้อง">สร้างห้อง</button>
+      <button type="button" class="hero-cta hero-join" data-open-entry="join" aria-label="เข้าร่วมห้อง">เข้าร่วมห้อง</button>
+    </div>
+    <div class="mobile-hero-actions">
+      <button type="button" class="gold" data-open-entry="create">＋ สร้างห้อง</button>
+      <button type="button" class="secondary" data-open-entry="join">เข้าร่วมห้อง</button>
+    </div>
+    <button type="button" class="hero-guide-button" id="openGuideBottom"><span aria-hidden="true">▤</span> วิธีการเล่นและบทบาท</button>
+  </section>
+  <section class="home-footer" id="features">
+    <span>MAFIA: THE LAST NIGHT　v1.0.0</span>
+    <span><i class="ready-dot"></i> ระบบพร้อมใช้งาน</span>
+  </section>
+</main>
+<div class="entry-modal hidden" id="entryModal" role="dialog" aria-modal="true" aria-labelledby="entryModalTitle">
+  <div class="entry-backdrop" data-close-entry></div>
+  <div class="entry-dialog">
+    <button type="button" class="modal-close" data-close-entry aria-label="ปิด">×</button>
+    <div class="modal-kicker">ENTER THE CITY</div>
+    <h2 id="entryModalTitle">สร้างห้องออนไลน์</h2>
+    <p class="hint">เชิญเพื่อนเข้าร่วม แล้วเริ่มเกมสืบสวนไปด้วยกัน</p>
+    <section id="onlineEntry" class="entry-form">
+      <label>ชื่อที่ใช้ในเกม</label>
+      <input id="onlineName" maxlength="24" placeholder="ชื่อผู้เล่น">
+      <div class="join-code-field" id="joinCodeField">
+        <label>รหัสห้อง</label>
+        <input id="onlineRoomCode" maxlength="6" placeholder="เช่น A8K2QZ">
+      </div>
+      <div class="entry-actions">
+        <button class="gold" id="onlineCreate">สร้างห้อง</button>
+        <button class="gold" id="onlineJoin">เข้าร่วมห้อง</button>
+      </div>
+      <div id="onlineMessage" class="hint landing-message"></div>
+      <div class="modal-footnote">REAL-TIME · PRIVATE ROOM · 4–15 PLAYERS</div>
+    </section>
+  </div>
+</div>
+<div class="guide-modal hidden" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+  <div class="entry-backdrop" data-close-guide></div>
+  <div class="entry-dialog guide-dialog guide-dialog-full">
+    <button type="button" class="modal-close" data-close-guide aria-label="ปิด">×</button>
+    <div class="modal-kicker">FIELD GUIDE · THE LAST NIGHT</div>
+    <h2 id="guideTitle">คู่มือแห่งเมืองรัตติกาล</h2>
+    <p class="guide-intro">เมื่อแสงสุดท้ายลับขอบฟ้า เมืองนี้จะมีคนโกหก มีคนตามล่า และมีความจริงซ่อนอยู่ในเงามืด จงฟังให้ดี เพราะทุกคำพูดอาจเป็นเบาะแส หรือคำลวงที่พรากชีวิตคุณ</p>
+    <section class="guide-chapter">
+      <h3><span>Ⅰ</span> ก่อนเสียงระฆังแรก</h3>
+      <div class="guide-steps">
+        <div><b>01</b><span><strong>เปิดห้องส่วนตัว</strong><small>ผู้เล่นคนหนึ่งสร้างห้องในฐานะ Host แล้วส่งรหัสห้องให้เพื่อนเข้าร่วม รองรับผู้เล่น 4–15 คน</small></span></div>
+        <div><b>02</b><span><strong>กำหนดชะตาของเมือง</strong><small>Host เลือกจำนวนมาเฟียและบทบาทพิเศษที่จะปรากฏ บทบาทที่ไม่ได้เลือกจะกลายเป็นชาวเมืองธรรมดา</small></span></div>
+        <div><b>03</b><span><strong>รับตัวตนที่ถูกซ่อนไว้</strong><small>แต่ละคนจะได้รับบทบาทลับ อย่าเปิดเผยไพ่ในมือ เว้นแต่คุณพร้อมรับผลของมัน</small></span></div>
+      </div>
+    </section>
+    <section class="guide-chapter">
+      <h3><span>Ⅱ</span> วงจรแห่งกลางคืนและรุ่งสาง</h3>
+      <div class="guide-prose">
+        <p><strong>ยามราตรี</strong> เมืองหลับใหล มาเฟียเลือกเหยื่อ หมอเลือกผู้ที่จะปกป้อง ส่วนนักสืบและนักชันสูตรออกตามหาความจริง ความสามารถของแต่ละบทบาทส่งคำสั่งได้หนึ่งครั้งต่อช่วงกลางคืน</p>
+        <p><strong>ยามกลางวัน</strong> ผู้รอดชีวิตกลับมาพบกัน เปิดแฟ้มหลักฐาน เชื่อมโยงเบาะแส กล่าวหาและอภิปราย ก่อนลงคะแนนเลือกผู้ต้องสงสัย หรือเลือกงดออกเสียง ผู้ที่ได้คะแนนสูงสุดจะถูกขับออกจากเกม หากคะแนนเสมอกัน จะไม่มีผู้ถูกขับออก</p>
+        <p>Host เป็นผู้ดำเนินการเปลี่ยนช่วงเกม และสามารถตั้งเวลา หยุดเวลา หรือปล่อยให้ระบบเดินหน้าตามเวลาที่กำหนดได้</p>
+      </div>
+    </section>
+    <section class="guide-chapter">
+      <h3><span>Ⅲ</span> ผู้เล่นในเงามืด</h3>
+      <div class="guide-roles">
+        <article class="guide-role"><span class="guide-role-mark">✦</span><div><strong>MAFIA · มาเฟีย</strong><p>ผู้ล่าที่แฝงตัวในหมู่ประชาชน ทุกค่ำคืนเลือกเป้าหมายเพื่อกำจัด เป้าหมายของฝ่ายมาเฟียคือทำให้จำนวนพวกตนเหลือเท่ากับหรือมากกว่าผู้เล่นฝ่ายอื่นที่ยังมีชีวิต</p></div></article>
+        <article class="guide-role"><span class="guide-role-mark">◇</span><div><strong>CITIZEN · ชาวเมือง</strong><p>ไม่มีอำนาจพิเศษในยามค่ำคืน แต่เสียงของคุณมีค่าในยามเช้า สังเกตคำพูด จับพิรุธ ร่วมอภิปราย และลงคะแนนเพื่อเปิดโปงผู้ที่ซ่อนตัว</p></div></article>
+        <article class="guide-role"><span class="guide-role-mark">⌕</span><div><strong>DETECTIVE · นักสืบ</strong><p>เลือกตรวจสอบผู้เล่นหนึ่งคนในแต่ละคืน ผลจะบอกเป็นการส่วนตัวว่าคนนั้นเป็นมาเฟียหรือไม่ อย่าให้ความจริงที่คุณรู้กลายเป็นความลับที่ไม่มีใครได้ยิน</p></div></article>
+        <article class="guide-role"><span class="guide-role-mark">✚</span><div><strong>DOCTOR · หมอ</strong><p>เลือกปกป้องผู้เล่นหนึ่งคนในแต่ละคืน รวมถึงตัวคุณเองได้ หากเลือกตรงกับเป้าหมายของมาเฟีย ผู้เล่นคนนั้นจะรอดจากการโจมตี</p></div></article>
+        <article class="guide-role"><span class="guide-role-mark">⚗</span><div><strong>FORENSIC · นักชันสูตร</strong><p>ตั้งแต่คืนที่สองเป็นต้นไป เลือกตรวจหลักฐานหนึ่งชิ้นต่อคืน รายงานส่วนตัวจะบอกว่าหลักฐานนั้นเป็นของจริง หรือมีร่องรอยปลอมแปลงและจัดฉาก</p></div></article>
+        <article class="guide-role"><span class="guide-role-mark">◉</span><div><strong>SURVIVOR · ผู้รอดชีวิต</strong><p>มีโอกาสรอดจากการโจมตีของมาเฟียได้หนึ่งครั้งตลอดทั้งเกม เมื่อถูกโจมตีครั้งแรก ความสามารถจะทำงานโดยอัตโนมัติ แต่คุณยังถูกลงคะแนนขับออกได้</p></div></article>
+        <article class="guide-role"><span class="guide-role-mark">⟡</span><div><strong>THE FIXER · ผู้แทรกแซง</strong><p>ตั้งแต่คืนที่สองเป็นต้นไป ใช้ความสามารถได้หนึ่งครั้งตลอดเกม เลือกผู้เล่นหนึ่งคนและหลักฐานหนึ่งชิ้น เพื่อเปลี่ยนเป้าหมายการตรวจของนักสืบและนักชันสูตรในคืนนั้น</p></div></article>
+      </div>
+      <p class="guide-note">หมายเหตุ: บทบาทพิเศษจะปรากฏเฉพาะเมื่อ Host เลือกเปิดใช้ก่อนเริ่มเกม และทุกบทบาทยังต้องมีชีวิตอยู่จึงจะส่งคำสั่งได้</p>
+    </section>
+    <section class="guide-chapter guide-ending">
+      <h3><span>Ⅳ</span> เมื่อเมืองต้องเลือกผู้ชนะ</h3>
+      <p>ฝ่ายชาวเมืองชนะเมื่อกำจัดมาเฟียได้ทั้งหมด ส่วนฝ่ายมาเฟียชนะเมื่อจำนวนมาเฟียที่ยังมีชีวิตเท่ากับหรือมากกว่าผู้เล่นฝ่ายอื่นที่เหลืออยู่ จงจำไว้ว่า ในเมืองนี้ความไว้ใจอาจช่วยชีวิตคุณ หรือเป็นสิ่งสุดท้ายที่คุณมอบให้ฆาตกร</p>
+    </section>
+  </div>
+</div>
+<section id="onlineGame" class="hidden">
+<div id="phaseCurtain" class="phase-curtain" aria-hidden="true"><div class="curtain-standard"><div class="curtain-mark">THE LAST NIGHT</div><div id="curtainTitle" class="curtain-title">NIGHT FALLS</div><div class="curtain-rule"></div><div id="curtainSub" class="curtain-sub">เมืองนี้ไม่เคยหลับใหล</div></div><div class="daybreak-art"><img id="daybreakImage" alt=""><div id="daybreakPlayerName" class="daybreak-player-name"></div><div id="daybreakDate" class="daybreak-date"></div></div><div class="elimination-art"><img id="eliminationImage" alt=""><div id="eliminationPlayerName" class="daybreak-player-name"></div><div id="eliminationDate" class="daybreak-date"></div></div></div>
+<button type="button" id="roomSidebarToggle" class="room-sidebar-toggle" aria-expanded="false" aria-controls="roomSidebar">
+  <span class="room-toggle-icon">☰</span><span>เมนูห้อง</span><span class="room-toggle-code" id="roomToggleCode"></span>
+</button>
+<div id="roomSidebarBackdrop" class="room-sidebar-backdrop" aria-hidden="true"></div>
+<aside id="roomSidebar" class="room-sidebar" aria-hidden="true" aria-label="เมนูห้องออนไลน์">
+  <div class="room-sidebar-head">
+    <div><div class="room-sidebar-kicker">ROOM CONTROL</div><strong>ข้อมูลห้อง</strong></div>
+    <button type="button" id="roomSidebarClose" class="room-sidebar-close" aria-label="ปิดเมนู"><span aria-hidden="true">×</span></button>
+  </div>
+  <div class="panel topline">
+    <div><span class="pill">ONLINE ROOM</span><div class="big">รหัสห้อง: <span id="onlineRoomLabel"></span></div><div class="hint" id="onlinePhaseLabel">กำลังเชื่อมต่อ...</div></div>
+    <div class="sound-control"><label for="volumeOnline">เสียง</label><input id="volumeOnline" type="range" min="0" max="100" value="20" oninput="document.getElementById('volume').value=this.value;document.getElementById('volume').dispatchEvent(new Event('input'))"><span id="onlineConn" class="sound-value">LIVE</span></div>
+    <div class="music-dock room-music-dock"><button type="button" id="musicToggle" class="secondary music-toggle" aria-pressed="true">♫ เพลงประกอบ: เปิด</button></div>
+    <button class="secondary" id="onlineLeave">ออกจากห้อง</button>
+  </div>
+</aside>
+
+<div class="online-dashboard">
+  <div class="online-main-column">
+    <div class="panel hidden" id="onlinePlay">
+  <div id="onlinePhaseGuide" class="phase-guide"><div class="phase-guide-kicker">PHASE GUIDE</div><h2 class="phase-guide-title">กำลังเตรียมเกม</h2><p class="phase-guide-copy">รอเริ่มเกม</p></div>
+  <h2 id="onlineActionTitle">บทบาทของคุณ</h2>
+  <div id="onlineMyRole" class="rolecard"></div>
+  <div id="onlineActionArea"></div>
+  <div id="onlineInspection" class="notice hidden"></div>
+  <button class="gold" id="onlineSubmit" disabled>ยืนยันคำสั่ง</button>
+  <p class="phase-role-hint" id="onlineHostAdvanceHint">ปุ่มนี้สำหรับ Host เท่านั้น ใช้เมื่อผู้เล่นส่งคำสั่งหรือโหวตครบแล้ว</p><button class="secondary" id="onlineAdvance" style="margin-top:10px">HOST ONLY · ดำเนินเฟสถัดไป</button>
+  <button class="gold hidden" id="onlineRestart" style="margin-top:10px">เริ่มเกมใหม่</button>
+</div>
+    <div class="lobby-stage" id="onlineLobby">
+  <header class="lobby-heading">
+    <div><div class="lobby-eyebrow">THE CITY NEVER SLEEPS · PRIVATE SESSION</div><h2>THE GATHERING</h2><p>สองฝ่าย หนึ่งเมือง และความจริงที่ไม่มีใครยอมเปิดเผย</p></div>
+    <div class="lobby-room-code"><span>ROOM ACCESS CODE</span><strong id="lobbyRoomCode">------</strong><small id="onlineCount">ผู้เล่น 0 / 15 คน</small><button type="button" class="lobby-copy-code" id="copyLobbyCode" aria-label="คัดลอกรหัสห้อง">คัดลอกรหัส</button></div>
+  </header>
+  <div class="lobby-columns">
+    <section class="lobby-roster">
+      <div class="lobby-section-head"><div><span class="lobby-kicker">THE GUEST LIST</span><h3>ผู้ที่มาถึงแล้ว</h3></div><span class="lobby-live"><i></i> LIVE</span></div>
+      <div class="lobby-roster-frame"><div class="lobby-roster-topline"><span>IDENTITIES REGISTERED</span><span>MAX 15</span></div><div id="onlinePlayers" class="players lobby-players"></div><div class="lobby-empty-note">ผู้เล่นที่เข้าร่วมจะปรากฏในบัญชีรายชื่อนี้</div></div>
+      <div class="lobby-quote">“ในเมืองที่ทุกคนมีความลับ ความเงียบอาจเป็นคำสารภาพที่ดังที่สุด”</div>
+    </section>
+    <section class="lobby-config">
+      <div class="lobby-section-head"><div><span class="lobby-kicker">THE CITY'S BALANCE</span><h3>กำหนดชะตาเมือง</h3></div><span class="lobby-lock">HOST ONLY</span></div>
+      <div id="onlineHostSettings" class="hidden lobby-host-settings">
+        <label class="lobby-field-label" for="onlineMafiaCount">จำนวนมาเฟีย</label>
+        <select id="onlineMafiaCount"><option value="1" selected>1 คน</option><option value="2">2 คน</option><option value="3">3 คน</option><option value="4">4 คน</option></select>
+        <div class="role-picker lobby-role-picker"><label>เลือกผู้มีอำนาจพิเศษ</label><p class="lobby-help">บทบาทที่ไม่ได้เลือกจะเป็นชาวเมืองธรรมดา</p><div class="role-checks">
+          <label class="role-check"><input type="checkbox" name="onlineSpecialRole" value="detective" checked><span>⌕ นักสืบ · Detective</span></label>
+          <label class="role-check"><input type="checkbox" name="onlineSpecialRole" value="doctor" checked><span>✚ หมอ · Doctor</span></label>
+          <label class="role-check"><input type="checkbox" name="onlineSpecialRole" value="forensic"><span>⚗ นักชันสูตร · Forensic</span></label>
+          <label class="role-check"><input type="checkbox" name="onlineSpecialRole" value="survivor"><span>◉ ผู้รอดชีวิต · Survivor</span></label>
+          <label class="role-check"><input type="checkbox" name="onlineSpecialRole" value="fixer"><span>⟡ ผู้แทรกแซง · Fixer</span></label>
+        </div></div>
+        <button class="lobby-start-button" id="onlineStart">เริ่มต้นค่ำคืน</button>
+      </div>
+      <div class="lobby-guest-wait hidden" id="onlineGuestWaiting"><span>◷</span><strong>รอคำสั่งจาก Host</strong><p>การจัดวางผู้เล่นและบทบาทกำลังอยู่ในความดูแลของเจ้าของห้อง เมื่อทุกอย่างพร้อม ค่ำคืนจะเริ่มต้น</p></div>
+    </section>
+  </div>
+  <div class="lobby-footer"><span>MAFIA <b>VS</b> TOWN</span><span>ต้องมีผู้เล่นอย่างน้อย 4 คนจึงเริ่มเกมได้</span></div>
+</div>
+    <div class="panel hidden" id="onlineHostActionStatus">
+      <h2 id="onlineHostStatusTitle">สถานะการกระทำ</h2>
+      <p class="hint" id="onlineHostStatusHint">แสดงความคืบหน้าตามบทบาท โดยไม่เปิดเผยชื่อผู้เล่นหรือเป้าหมาย</p>
+      <div id="onlineVoteProgress" class="notice hidden"></div>
+      <div id="onlineHostActionRows" class="host-action-rows"></div>
+    </div>
+  </div>
+  <div class="online-side-column">
+    <div class="panel hidden" id="onlineForensicPanel">
+  <div class="forensic-heading">
+    <div>
+      <div class="forensic-kicker">PRIVATE LABORATORY</div>
+      <h2>รายงาน Forensic</h2>
+      <p class="hint">ผลตรวจหลักฐานส่วนตัว · แสดงเฉพาะนักชันสูตร</p>
+    </div>
+    <span class="forensic-icon">⚗</span>
+  </div>
+  <div id="onlineForensicReports" class="forensic-reports"></div>
+</div>
+    <div class="panel hidden" id="onlineEvidencePanel">
+  <details class="evidence-dropdown" id="onlineEvidenceDropdown">
+    <summary>
+      <span class="evidence-summary-title">
+        <strong>แฟ้มคดี · EVIDENCE BOARD</strong>
+        <small id="onlineEvidenceCount">เปิดดูหลักฐานทั้งหมด</small>
+      </span>
+      <span class="evidence-chevron" aria-hidden="true">⌄</span>
+    </summary>
+    <div class="evidence-dropdown-content">
+      <p class="hint" id="onlineEvidenceIntro">ระบบสร้างหลักฐานให้อัตโนมัติ โดยมีหลักฐานจริง 1 ชิ้นและหลักฐานปลอมตามจำนวนผู้เล่น</p>
+      <div class="evidence-grid" id="onlineEvidenceCards"></div>
+    </div>
+  </details>
+</div>
+    <section class="panel timer-control-panel" id="onlineTimerPanel">
+  <div class="timer-main-row">
+    <div><div class="timer-kicker">LIVE GAME CLOCK</div><div class="timer-phase" id="onlineTimerPhase">กำลังเชื่อมต่อ...</div><div class="timer-state" id="onlineTimerState">รอเริ่มเกม</div></div>
+    <div class="phase-countdown" id="onlineCountdown" aria-live="off">--:--</div>
+  </div>
+  <div class="timer-host-controls hidden" id="onlineTimerHostControls">
+    <button type="button" class="secondary timer-settings-toggle" id="timerSettingsToggle" aria-expanded="false">⚙ ปรับแต่งเวลาเกม</button>
+    <div class="timer-settings-content hidden" id="timerSettingsContent">
+      <div class="timer-settings-grid">
+        <div><label for="timerNightMinutes">กลางคืน (นาที)</label><input id="timerNightMinutes" type="number" min="0.5" max="60" step="0.5" value="1.5"></div>
+        <div><label for="timerDayMinutes">กลางวัน (นาที)</label><input id="timerDayMinutes" type="number" min="0.5" max="60" step="0.5" value="3"></div>
+        <div><label for="timerVotingMinutes">เวลาโหวต (นาที)</label><input id="timerVotingMinutes" type="number" min="0.5" max="60" step="0.5" value="1"></div>
+      </div>
+      <div class="timer-actions"><button type="button" class="secondary" id="timerSaveSettings">บันทึกเวลา</button></div>
+      <p class="timer-note">การเปลี่ยนค่าจะเริ่มนับเวลาเฟสปัจจุบันใหม่ทันที · ช่วงโหวตยังรวมอยู่ในเวลากลางวัน</p>
+    </div>
+    <div class="timer-actions"><button type="button" class="gold" id="timerPauseResume">หยุดเวลา</button></div>
+  </div>
+</section>
+  </div>
+</div>
+<div class="panel online-event-log"><h2>บันทึกเหตุการณ์</h2><div class="log" id="onlineLog"></div></div>
+</section>
+
+<section class="landing-principles" aria-label="Game highlights">
+<div><span>01</span><strong>DECEPTION</strong><small>ทุกคำพูดอาจซ่อนความจริง</small></div>
+<div><span>02</span><strong>DEDUCTION</strong><small>ใช้ข้อมูลและหลักฐานไขปริศนา</small></div>
+<div><span>03</span><strong>SURVIVE</strong><small>เลือกข้างให้ถูก ก่อนคืนสุดท้าย</small></div>
+</section>
+
+<section id="game" class="hidden">
+<div class="panel topline"><div><span class="pill" id="phase">กลางคืน</span><div class="big" id="round">คืนที่ 1</div></div><div class="hint" id="aliveCount"></div>
+<div class="sound-control"><label for="volume">เสียง</label><input id="volume" type="range" min="0" max="100" value="20"><span id="volumeValue" class="sound-value">20%</span></div>
+<button class="secondary" id="restart">เริ่มเกมใหม่</button></div>
+<div class="panel" id="privatePanel">
+<h2>ดูบทบาทส่วนตัว</h2><div class="center" id="reveal">
+<div class="hint">ส่งอุปกรณ์ให้ผู้เล่นคนถัดไป แล้วกดปุ่มเพื่อดูบทบาท</div>
+<div class="big" id="revealName"></div>
+<button class="gold" id="showRole">เปิดดูบทบาท</button>
+</div>
+<div id="roleInfo" class="hidden rolecard"><div class="hint">บทบาทของคุณคือ</div><div class="role" id="roleName"></div><div id="roleDesc"></div><button class="secondary" id="hideRole" style="margin-top:18px">ซ่อนบทบาท</button></div>
+</div>
+<div class="panel" id="nightPanel">
+<h2>คำสั่งยามค่ำคืน</h2><div id="nightContent"></div><div class="actions"><button id="resolveNight" class="gold">จบช่วงกลางคืน</button></div>
+</div>
+<div class="panel hidden" id="dayPanel">
+<h2>การประชุมและลงคะแนน</h2><p class="hint">ให้ผู้เล่นพูดคุยกันก่อน จากนั้น Host เลือกผลโหวต ผู้เล่นที่ได้คะแนนสูงสุดจะถูกโหวตออก</p><div id="voteContent"></div><div class="actions"><button id="resolveVote" class="gold">สรุปผลโหวต</button></div>
+</div>
+<div class="panel"><h2>สถานะผู้เล่น</h2><div class="players" id="playerList"></div></div>
+<div class="panel"><h2>บันทึกเหตุการณ์</h2><div class="log" id="log"></div></div>
+</section>
+<div id="voteOverlay" class="vote-overlay" aria-live="polite">
+ <div class="vote-stage">
+  <div class="vote-kicker">THE TOWN HAS SPOKEN</div>
+  <div class="vote-stamp">ELIMINATED</div>
+  <div class="vote-rule"></div>
+  <div id="voteVictim" class="vote-victim"></div>
+  <div id="voteRole" class="vote-role"></div>
+  <button id="voteContinue" class="gold vote-continue">ดำเนินเกมต่อ</button>
+ </div>
+</div>
+<section id="end" class="panel hidden center"><div class="kicker">GAME OVER</div><h2 id="winner"></h2><p id="endText"></p><button class="gold" onclick="location.reload()">กลับไปหน้าเริ่มเกม</button></section>
+</main><footer>MAFIA: THE LAST NIGHT · THE CITY NEVER SLEEPS</footer>
+<script>
+const $=id=>document.getElementById(id);
+let players=[],round=1,phase='night',night={kill:null,save:null,inspect:null},votes={};
+const roleNames={mafia:'MAFIA',citizen:'CITIZEN',detective:'DETECTIVE',doctor:'DOCTOR',forensic:'FORENSIC',survivor:'SURVIVOR',fixer:'THE FIXER'};
+const roleDesc={mafia:'คุณคือฝ่ายมาเฟีย เลือกกำจัดชาวเมืองในเวลากลางคืน เป้าหมายคือทำให้จำนวนมาเฟียเท่ากับหรือมากกว่าชาวเมือง',citizen:'คุณคือชาวเมือง ใช้การพูดคุยและจับพิรุธเพื่อค้นหามาเฟีย',detective:'คุณคือนักสืบ เลือกตรวจสอบผู้เล่นหนึ่งคนในแต่ละคืน เพื่อดูว่าเป็นมาเฟียหรือไม่',doctor:'คุณคือหมอ เลือกปกป้องผู้เล่นหนึ่งคนในแต่ละคืน สามารถช่วยคนที่ถูกมาเฟียเลือกได้',forensic:'คุณคือนักชันสูตร ตรวจสอบหลักฐานหนึ่งชิ้นต่อคืนเพื่อค้นหาความผิดปกติของที่มาและรายละเอียด',survivor:'คุณคือผู้รอดชีวิต มีโอกาสรอดจากการโจมตีของมาเฟียได้หนึ่งครั้งตลอดเกม แต่ยังถูกโหวตออกได้',fixer:'คุณคือมือจัดการ ใช้หนึ่งครั้งต่อเกมเพื่อเปลี่ยนเป้าหมายการตรวจสอบของนักสืบและนักชันสูตร'};
+function alive(){return players.filter(p=>p.alive)}
+function addLog(t){$('log').innerHTML='<p>• '+t+'</p>'+$('log').innerHTML}
+function makeSelect(id,opts){return '<select id="'+id+'">'+opts.map(p=>'<option value="'+p.id+'">'+p.name+'</option>').join('')+'</select>'}
+function renderPlayers(){$('playerList').innerHTML=players.map(p=>'<div class="player '+(!p.alive?'dead':'')+'"><span>'+p.name+'</span><span class="hint">'+(p.alive?'มีชีวิต':'ออกจากเกม')+'</span></div>').join('');$('aliveCount').textContent='เหลือผู้เล่น '+alive().length+' / '+players.length+' คน'}
+function checkWin(){let m=alive().filter(p=>p.role==='mafia').length,c=alive().length-m;if(m===0){finish('ชาวเมืองชนะ!','กำจัดมาเฟียได้ทั้งหมดแล้ว');return true}if(m>=c){finish('มาเฟียชนะ!','จำนวนมาเฟียเท่ากับหรือมากกว่าชาวเมืองที่เหลือ');return true}return false}
+function finish(title,desc){$('game').classList.add('hidden');$('end').classList.remove('hidden');$('winner').textContent=title;$('endText').textContent=desc+'. ผู้เล่นที่เหลือ: '+alive().map(p=>p.name+' ('+roleNames[p.role]+')').join(', ')}
+function beginNight(){phase='night';night={kill:null,save:null,inspect:null};$('phase').textContent='กลางคืน';$('round').textContent='คืนที่ '+round;$('nightPanel').classList.remove('hidden');$('dayPanel').classList.add('hidden');$('privatePanel').classList.remove('hidden');$('reveal').classList.remove('hidden');$('roleInfo').classList.add('hidden');$('revealName').textContent='';let a=alive();let mafia=a.filter(p=>p.role==='mafia');let others=a.filter(p=>p.role!=='mafia');let html='';
+if(mafia.length&&others.length)html+='<label>มาเฟียเลือกเป้าหมาย</label>'+makeSelect('kill',others);
+let doc=a.find(p=>p.role==='doctor');if(doc&&a.length)html+='<label>หมอเลือกผู้ที่ต้องการปกป้อง</label>'+makeSelect('save',a);
+let det=a.find(p=>p.role==='detective');if(det&&others.length)html+='<label>นักสืบเลือกตรวจสอบ</label>'+makeSelect('inspect',a.filter(p=>p.id!==det.id));
+$('nightContent').innerHTML=html||'<p class="hint">ไม่มีคำสั่งพิเศษในคืนนี้</p>';
+$('resolveNight').disabled=false;
+}
+function beginDay(){phase='day';$('phase').textContent='กลางวัน';$('round').textContent='วันที่ '+round;$('nightPanel').classList.add('hidden');$('dayPanel').classList.remove('hidden');$('privatePanel').classList.add('hidden');votes={};let a=alive();$('voteContent').innerHTML=a.map(p=>'<div class="voteitem"><span>'+p.name+'</span><select data-voter="'+p.id+'"><option value="">งดออกเสียง</option>'+a.filter(q=>q.id!==p.id).map(q=>'<option value="'+q.id+'">'+q.name+'</option>').join('')+'</select></div>').join('');}
+
+// Synthesized sound effects: no external audio files required.
+let audioCtx=null, masterGain=null, volumeLevel=0.20, soundMuted=false, heartbeatTimer=null, suspenseOsc=null, suspenseGain=null;
+function initAudio(){
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)return;
+  if(!audioCtx){audioCtx=new AC();masterGain=audioCtx.createGain();masterGain.gain.value=soundMuted?0:volumeLevel;masterGain.connect(audioCtx.destination)}
+  if(audioCtx.state==='suspended')audioCtx.resume();
+ }catch(e){}
+}
+function setVolume(v){
+ volumeLevel=Math.max(0,Math.min(1,Number(v)/100));
+ $('volumeValue').textContent=Math.round(volumeLevel*100)+'%';
+ if(masterGain&&audioCtx)masterGain.gain.setTargetAtTime(soundMuted?0:volumeLevel,audioCtx.currentTime,.04);
+ if(typeof bgm!=='undefined')bgm.volume=soundMuted?0:volumeLevel;
+}
+function tone(freq,duration,type='sine',gain=.15,when=0,slideTo=null){
+ if(!audioCtx||!masterGain||volumeLevel<=0)return;
+ const o=audioCtx.createOscillator(),g=audioCtx.createGain(),t=audioCtx.currentTime+when;
+ o.type=type;o.frequency.setValueAtTime(freq,t);
+ if(slideTo)o.frequency.exponentialRampToValueAtTime(Math.max(1,slideTo),t+duration);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,gain),t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+duration);
+ o.connect(g);g.connect(masterGain);o.start(t);o.stop(t+duration+.03);
+}
+function noiseThud(){
+ if(!audioCtx||!masterGain||volumeLevel<=0)return;
+ const n=Math.floor(audioCtx.sampleRate*.22),buf=audioCtx.createBuffer(1,n,audioCtx.sampleRate),data=buf.getChannelData(0);
+ for(let i=0;i<n;i++)data[i]=(Math.random()*2-1)*(1-i/n);
+ const src=audioCtx.createBufferSource(),filter=audioCtx.createBiquadFilter(),g=audioCtx.createGain();
+ src.buffer=buf;filter.type='lowpass';filter.frequency.value=170;g.gain.setValueAtTime(.0001,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.55,audioCtx.currentTime+.008);g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+.22);
+ src.connect(filter);filter.connect(g);g.connect(masterGain);src.start();
+}
+function playGavel(){initAudio();noiseThud();tone(92,.18,'sine',.22,.015,42);tone(58,.24,'triangle',.16,.07,32)}
+function stopVoteAudio(){
+ if(heartbeatTimer){clearInterval(heartbeatTimer);heartbeatTimer=null}
+ if(suspenseGain&&audioCtx){suspenseGain.gain.setTargetAtTime(.0001,audioCtx.currentTime,.12)}
+ suspenseOsc=null;suspenseGain=null;
+}
+function startVoteAudio(){
+ initAudio();stopVoteAudio();playGavel();
+ if(!audioCtx||!masterGain)return;
+ suspenseOsc=audioCtx.createOscillator();suspenseGain=audioCtx.createGain();
+ suspenseOsc.type='sawtooth';suspenseOsc.frequency.value=48;suspenseGain.gain.value=.0001;
+ suspenseOsc.connect(suspenseGain);suspenseGain.connect(masterGain);suspenseOsc.start();
+ suspenseGain.gain.setTargetAtTime(.035,audioCtx.currentTime+.25,.4);
+ let beat=0;
+ heartbeatTimer=setInterval(()=>{
+  if(!audioCtx||volumeLevel<=0)return;
+  tone(58,.12,'sine',.25,0,38);tone(48,.15,'sine',.18,.17,34);
+  beat++;
+ },1050);
+}
+
+// User-provided soundtrack: Nocturnal Tension.mp3
+const bgm=new Audio('./nocturnal-tension.mp3');
+bgm.loop=true;
+bgm.preload='auto';
+bgm.volume=.20;
+let musicEnabled=true;
+function setMasterMute(muted){
+ soundMuted=!!muted;
+ const button=$('masterMute');
+ if(button){
+  button.innerHTML=soundMuted
+   ?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4z"/><path d="m17 9 5 6m0-6-5 6"/></svg>'
+   :'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4z"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a9 9 0 0 1 0 11"/></svg>';
+  button.setAttribute('aria-pressed',String(soundMuted));
+  button.setAttribute('aria-label',soundMuted?'เปิดเสียงทั้งหมด':'ปิดเสียงทั้งหมด');
+  button.title=soundMuted?'เปิดเสียงทั้งหมด':'ปิดเสียงทั้งหมด';
+ }
+ if(masterGain&&audioCtx)masterGain.gain.setTargetAtTime(soundMuted?0:volumeLevel,audioCtx.currentTime,.04);
+ bgm.volume=soundMuted?0:volumeLevel;
+}
+$('masterMute').addEventListener('click',()=>setMasterMute(!soundMuted));
+function startAmbientMusic(){
+ if(!musicEnabled)return;
+ bgm.play().catch(()=>{ /* Browser waits for a user gesture */ });
+}
+function stopAmbientMusic(){bgm.pause();}
+function toggleAmbientMusic(){
+ musicEnabled=!musicEnabled;
+ $('musicToggle').textContent=musicEnabled?'♫ เพลงประกอบ: เปิด':'♫ เพลงประกอบ: ปิด';
+ $('musicToggle').setAttribute('aria-pressed',String(musicEnabled));
+ if(musicEnabled)startAmbientMusic();else stopAmbientMusic();
+}
+$('musicToggle').addEventListener('click',toggleAmbientMusic);
+document.addEventListener('pointerdown',()=>{if(musicEnabled)startAmbientMusic()},{once:true});
+
+$('volume').addEventListener('input',e=>setVolume(e.target.value));
+$('volume').addEventListener('change',()=>{initAudio();tone(440,.08,'sine',.08)});
+$('volume').addEventListener('pointerdown',initAudio);
+$('voteContinue').addEventListener('click',()=>{stopVoteAudio();tone(330,.12,'sine',.08)});
+let revealIndex=0;
+$('showRole').onclick=()=>{let p=players[revealIndex];$('roleName').textContent=roleNames[p.role];$('roleDesc').textContent=roleDesc[p.role];$('reveal').classList.add('hidden');$('roleInfo').classList.remove('hidden')};
+$('hideRole').onclick=()=>{revealIndex++;if(revealIndex>=players.length){$('privatePanel').classList.add('hidden');return}$('roleInfo').classList.add('hidden');$('reveal').classList.remove('hidden');$('revealName').textContent=players[revealIndex].name};
+$('resolveNight').onclick=()=>{if($('kill'))night.kill=Number($('kill').value);if($('save'))night.save=Number($('save').value);if($('inspect'))night.inspect=Number($('inspect').value);if(night.inspect!==null){let p=players.find(p=>p.id===night.inspect);alert('ผลตรวจสอบ: '+p.name+' '+(p.role==='mafia'?'เป็นมาเฟีย':'ไม่ใช่มาเฟีย'))}let victim=night.kill!==null&&night.kill!==night.save?players.find(p=>p.id===night.kill):null;if(victim){victim.alive=false;addLog('เช้าวันใหม่พบว่า '+victim.name+' ถูกกำจัดในเวลากลางคืน')}else addLog('คืนนี้ไม่มีผู้เสียชีวิต');renderPlayers();if(!checkWin())beginDay()};
+let pendingVoteElimination=null, voteResolved=false;
+$('resolveVote').onclick=()=>{
+ if(voteResolved)return;
+ voteResolved=true;$('resolveVote').disabled=true;
+ const counts={};let skipCount=0;
+ document.querySelectorAll('[data-voter]').forEach(select=>{
+  if(select.value==='__SKIP_VOTE__')skipCount++;
+  else if(select.value)counts[select.value]=(counts[select.value]||0)+1;
+ });
+ const sorted=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+ const topCount=sorted.length?sorted[0][1]:0;
+ const playerTie=sorted.length>1&&sorted[0][1]===sorted[1][1];
+ const skipWinsOrTies=skipCount>0&&skipCount>=topCount;
+ if(!sorted.length||skipWinsOrTies||playerTie){
+  const reason=!sorted.length?'ไม่มีผู้เล่นส่งคะแนนโหวต':skipWinsOrTies?'คะแนนงดออกเสียงสูงสุดหรือเสมอกับคะแนนสูงสุด':'คะแนนโหวตสูงสุดเสมอกัน';
+  addLog(reason+' จึงไม่มีใครถูกโหวตออก'+(skipCount?' · งดออกเสียง '+skipCount+' คน':''));
+  renderPlayers();
+  if(!checkWin()){round++;beginNight()}
+  return;
+ }
+ const p=players.find(p=>String(p.id)===String(sorted[0][0]));
+ if(!p||!p.alive){addLog('ไม่สามารถยืนยันผลโหวตได้ กรุณาตรวจสอบสถานะผู้เล่น');voteResolved=false;$('resolveVote').disabled=false;return}
+ p.alive=false;pendingVoteElimination=p;
+ addLog('ที่ประชุมโหวตให้ '+p.name+' ออกจากเกม ('+sorted[0][1]+' เสียง)'+(skipCount?' · งดออกเสียง '+skipCount+' คน':''));
+ renderPlayers();$('voteVictim').textContent=p.name;$('voteRole').textContent='บทบาทที่แท้จริง: '+roleNames[p.role];
+ $('voteOverlay').classList.add('show','flash');startVoteAudio();
+};
+$('voteContinue').onclick=()=>{
+ $('voteOverlay').classList.remove('show','flash');stopVoteAudio();
+ $('resolveVote').disabled=false;voteResolved=false;votes={};
+ if(!checkWin()){round++;beginNight()}
+};
+const localVoteContinueHandler=$('voteContinue').onclick;
+$('restart').onclick=()=>{if(confirm('เริ่มเกมใหม่? ความคืบหน้าปัจจุบันจะหายไป'))location.reload()};
+
+
+// Lightweight bilingual UI layer. Thai remains the default; EN translates core navigation,
+// controls, phase guidance, role descriptions, voting and system feedback.
+const I18N={
+ th:{},
+ en:{
+  'เล่นออนไลน์กับเพื่อน':'Play Online with Friends','สร้างห้องแล้วส่งรหัสให้เพื่อน หรือใส่รหัสเพื่อเข้าร่วมห้องจากอุปกรณ์คนละเครื่อง':'Create a room and share its code, or enter a code to join from another device.',
+  'ชื่อที่ใช้ในเกม':'Player Name','รหัสห้อง (กรณีเข้าร่วม)':'Room Code (to join)','ชื่อผู้เล่น':'Player name','สร้างห้องออนไลน์':'Create Room','เข้าร่วมห้อง':'Join Room',
+  'สถานะผู้เล่น':'Players','รอผู้เล่นเข้าห้อง':'Waiting for Players','ต้องมีผู้เล่นอย่างน้อย 4 คน Host จึงจะเริ่มเกมได้':'At least 4 players are required before the Host can start.',
+  'เริ่มเกมใหม่':'New Game','ชื่อผู้เล่น (หนึ่งชื่อต่อหนึ่งบรรทัด)':'Player names (one per line)','จำนวนมาเฟีย':'Number of Mafia','บทบาทพิเศษ':'Special Roles',
+  'สุ่มบทบาทและเริ่มเกม':'Assign Roles & Start','เลือกบทบาทพิเศษที่จะใช้ในเกมนี้':'Choose special roles for this game','บทบาทที่ไม่เลือกจะถูกแทนด้วย Citizen โดยอัตโนมัติ':'Unselected roles are automatically assigned as Citizens.','นักสืบ · Detective':'Detective','หมอ · Doctor':'Doctor','นักชันสูตร · Forensic':'Forensic','ผู้รอดชีวิต · Survivor':'Survivor','ผู้แทรกแซง · Fixer':'Fixer',
+  'คำสั่งยามค่ำคืน':'Night Actions','การประชุมและลงคะแนน':'Discussion & Voting','ให้ผู้เล่นพูดคุยกันก่อน จากนั้น Host เลือกผลโหวต ผู้เล่นที่ได้คะแนนสูงสุดจะถูกโหวตออก':'Discuss first, then submit one vote. Only the player with the highest vote count can be eliminated.',
+  'สรุปผลโหวต':'Resolve Vote','ดำเนินเกมต่อ':'Continue','กลางคืน':'Night','กลางวัน':'Day','เสียง':'Sound','ออกจากห้อง':'Leave Room',
+  'แฟ้มคดี · EVIDENCE BOARD':'Case File · EVIDENCE BOARD','บันทึกเหตุการณ์':'Event Log','ดูบทบาทส่วนตัว':'Private Role','เปิดดูบทบาท':'Reveal Role','ซ่อนบทบาท':'Hide Role',
+  'งดออกเสียง (Skip Vote)':'Abstain (Skip Vote)','เลือกผู้เล่นที่ต้องการโหวต':'Choose a player to vote for','ยืนยันการลงคะแนน':'Submit Vote',
+  'ยืนยันคำสั่งกลางคืน':'Submit Night Action','ส่งคะแนนแล้ว ✓':'Vote Submitted ✓','ลงคะแนนแล้ว ✓':'Vote Submitted ✓','ส่งคำสั่งแล้ว ✓':'Action Submitted ✓',
+  'ผู้เล่นที่ได้คะแนนสูงสุดจะถูกโหวตออก':'Only the player with the highest vote count is eliminated.',
+  'ไม่มีผู้เล่นถูกโหวตออกในรอบนี้':'No player was eliminated this round.','คะแนนโหวตสูงสุดเสมอกัน':'The highest vote is tied. No one is eliminated.',
+  'บทบาทที่แท้จริง: ':'True Role: ','มีชีวิต':'Alive','ออกจากเกม':'Eliminated','เหลือผู้เล่น ':'Players remaining ',
+  'คุณคือฝ่ายมาเฟีย เลือกกำจัดชาวเมืองในเวลากลางคืน เป้าหมายคือทำให้จำนวนมาเฟียเท่ากับหรือมากกว่าชาวเมือง':'You are Mafia. Eliminate a Town member at night and reach parity with the Town.',
+  'คุณคือชาวเมือง ใช้การพูดคุยและจับพิรุธเพื่อค้นหามาเฟีย':'You are a Town member. Discuss and investigate suspicious behavior to find the Mafia.',
+  'คุณคือนักสืบ เลือกตรวจสอบผู้เล่นหนึ่งคนในแต่ละคืน เพื่อดูว่าเป็นมาเฟียหรือไม่':'You are the Detective. Inspect one player each night to learn whether they are Mafia.',
+  'คุณคือหมอ เลือกปกป้องผู้เล่นหนึ่งคนในแต่ละคืน สามารถช่วยคนที่ถูกมาเฟียเลือกได้':'You are the Doctor. Protect one player each night, including the Mafia’s target.',
+  'คุณคือนักชันสูตร ตรวจสอบหลักฐานหนึ่งชิ้นต่อคืนเพื่อค้นหาความผิดปกติของที่มาและรายละเอียด':'You are the Forensic. Examine one piece of evidence each night for inconsistencies in its origin and details.',
+  'คุณคือผู้รอดชีวิต มีโอกาสรอดจากการโจมตีของมาเฟียได้หนึ่งครั้งตลอดเกม แต่ยังถูกโหวตออกได้':'You are the Survivor. Once per game, you survive a Mafia attack. You can still be voted out during the day.',
+  'คุณคือมือจัดการ ใช้หนึ่งครั้งต่อเกมเพื่อเปลี่ยนเป้าหมายการตรวจสอบของนักสืบและนักชันสูตร':'You are The Fixer. Once per game, secretly redirect the Detective’s player target and the Forensic’s evidence target.'
+ }
+};
+
+ // Full-coverage bilingual rendering for static and dynamically generated game UI.
+ const EN_TEXT={
+ 'หน้าแรก':'Home','เล่นเกม':'Play Game','คู่มือการเล่น':'How to Play','อัปเดต':'Updates','ผู้เยี่ยมชม':'Guest','สร้างห้อง':'Create Room','เข้าร่วมห้อง':'Join Room','ระบบพร้อมใช้งาน':'System Ready','ปิด':'Close',
+ 'สร้างห้องออนไลน์':'Create Online Room','เชิญเพื่อนเข้าร่วม แล้วเริ่มเกมสืบสวนไปด้วยกัน':'Invite friends and begin the investigation together.','ชื่อที่ใช้ในเกม':'Player Name','ชื่อผู้เล่น':'Player name','รหัสห้อง':'Room Code','เสียง':'Sound','เพลงประกอบ: เปิด':'Music: On','เพลงประกอบ: ปิด':'Music: Off','เมนูห้อง':'Room Menu','ข้อมูลห้อง':'Room Information','กำลังเชื่อมต่อ...':'Connecting...','กำลังรอผู้เล่น':'Waiting for players','รอเริ่มเกม':'Waiting for game to start',
+ 'กลางคืน':'Night','กลางวัน':'Day','คืนที่ ':'Night ','วันที่ ':'Day ','จบเกม':'Game Over','เกมจบแล้ว':'Game Over','นาฬิกาจะเริ่มเมื่อ Host เริ่มเกม':'The clock starts when the Host begins the game.','หยุดเวลาอยู่ · กดเดินเวลาต่อเมื่อพร้อม':'Timer paused · Resume when ready','กำลังนับถอยหลังจาก Server':'Counting down from server','เดินเวลาต่อ':'Resume Timer','หยุดเวลา':'Pause Timer','บันทึกเวลา':'Save Timer','กลางคืน (นาที)':'Night (minutes)','กลางวัน (นาที)':'Day (minutes)','เวลาโหวต (นาที · รอแยกเฟส)':'Voting (minutes · separate phase pending)',
+ 'สถานะการโหวต':'Voting Status','สถานะการกระทำ':'Action Status','แสดงเฉพาะจำนวนคำสั่งที่ส่งแล้ว ไม่เปิดเผยชื่อหรือบทบาทของผู้เล่น':'Only submitted action counts are shown. Player names and roles remain private.','ส่งแล้ว ':'Submitted ',' · รอ ':' · waiting for ',' · ครบแล้ว':' · all submitted',
+ 'ผู้เล่น ':'Players ',' / 15 คน':' / 15','มีชีวิต':'Alive','ออกจากเกม':'Eliminated','ผู้เล่นคนหนึ่ง':'A player','บทบาทลับของคุณ':'Your Secret Role','ยังไม่เริ่มเกม':'Not assigned yet','รอ Host เริ่มเกม':'Waiting for the Host to start','ใช้สิทธิ์รอดแล้ว':'Survival ability used','สิทธิ์รอดจากการโจมตี: 1 ครั้ง':'One attack survival remaining','ผลตรวจล่าสุด: ':'Latest investigation: ','เป็นมาเฟีย':'is Mafia','ไม่ใช่มาเฟีย':'is not Mafia',
+ 'คุณอยู่ฝ่ายมาเฟีย · เลือกชาวเมืองหนึ่งคนเป็นเป้าหมายการกำจัดคืนนี้':'You are Mafia · Choose one Town member to eliminate tonight.','คุณคือหมอ · เลือกผู้เล่นหนึ่งคนที่ต้องการปกป้อง รวมถึงตัวคุณเองได้':'You are the Doctor · Choose one player to protect, including yourself.','คุณคือนักสืบ · เลือกผู้เล่นหนึ่งคนเพื่อตรวจสอบว่าเป็นมาเฟียหรือไม่':'You are the Detective · Investigate one player to determine whether they are Mafia.','คุณคือนักชันสูตร · เลือกหลักฐานหนึ่งชิ้นเพื่อตรวจสอบที่มาและความสอดคล้อง':'You are the Forensic · Examine one piece of evidence for its origin and consistency.','คุณคือ The Fixer · คุณสามารถแทรกแซงการตรวจสอบได้หนึ่งครั้งตลอดเกม':'You are The Fixer · You may interfere with an investigation once per game.','คุณคือผู้รอดชีวิต · ใช้โอกาสรอดจากการโจมตีแล้ว':'You are the Survivor · Your attack survival has been used.','คุณคือผู้รอดชีวิต · คุณมีโอกาสรอดจากการโจมตีของมาเฟียได้อีกหนึ่งครั้ง':'You are the Survivor · You can survive one more Mafia attack.','คุณคือชาวเมือง · คืนนี้ไม่มีคำสั่งให้ส่ง พักผ่อนและรอรุ่งเช้า':'You are a Town member · No action is required tonight. Wait for daybreak.','รอ Host ดำเนินเกม':'Waiting for the Host to proceed',
+ 'การกระทำในเวลากลางคืน':'Night Actions','ลงคะแนนในที่ประชุม':'Town Vote','NIGHT PHASE · ช่วงกลางคืน':'NIGHT PHASE','DAY PHASE · ช่วงประชุมและลงคะแนน':'DAY PHASE · DISCUSSION & VOTING','คุณออกจากเกมแล้ว · รับชมเหตุการณ์และรอผลการประชุม':'You have been eliminated · Watch the events and await the meeting results.','อ่านผลเมื่อคืนและแฟ้มหลักฐาน พูดคุยกับผู้เล่น จากนั้นเลือกว่าจะโหวตใครหรือ งดออกเสียง':'Review last night’s events and evidence, discuss with other players, then vote or abstain.','สถานะ: ผู้ชมเกม':'Status: Spectator','ส่งคำสั่งกลางคืนแล้ว · รอ Host สรุปคืน':'Night action submitted · Waiting for the Host to resolve the night.','ส่งคะแนนแล้ว · รอ Host ปิดการลงคะแนน':'Vote submitted · Waiting for the Host to close voting.','คืนนี้ไม่ต้องส่งคำสั่ง':'No action is required tonight.','ขั้นตอนปัจจุบัน: เลือกเป้าหมายและยืนยันคำสั่ง':'Current step: Choose a target and confirm your action.','ขั้นตอนปัจจุบัน: อภิปราย → เลือกผู้ต้องสงสัย → ยืนยันคะแนน':'Current step: Discuss → Choose a suspect → Submit your vote.',
+ 'เลือกความสามารถ':'Choose an ability','อ่านเบาะแส':'Review clues','รอรุ่งเช้า':'Wait for daybreak','อภิปราย':'Discuss','Host สรุปคืน':'Host resolves the night','ลงคะแนน':'Vote','เป้าหมายที่ต้องการกำจัด':'Target for elimination','เลือกชาวเมืองหนึ่งคน':'Choose one Town member','เลือกเป้าหมายเพียงหนึ่งคน แล้วกดยืนยันคำสั่ง ระบบจะจัดทำแฟ้มหลักฐานให้อัตโนมัติในตอนเช้า':'Choose one target and confirm your action. The case file will be generated automatically at daybreak.',
+ 'ผู้เล่นที่ต้องการปกป้อง':'Player to protect','เลือกผู้เล่นที่ต้องการช่วย':'Choose a player to protect','คุณสามารถเลือกปกป้องตัวเองหรือผู้เล่นคนอื่นได้หนึ่งคน':'You may protect yourself or one other player.','ผู้เล่นที่ต้องการตรวจสอบ':'Player to investigate','เลือกผู้เล่นที่ต้องการตรวจสอบ':'Choose a player to investigate','ผลตรวจสอบจะแสดงให้คุณเห็นเป็นการส่วนตัวเท่านั้น':'The result will be shown only to you.',
+ 'หลักฐานที่ต้องการตรวจสอบ':'Evidence to examine','เลือกหลักฐานหนึ่งชิ้น':'Choose one piece of evidence','ตรวจสอบได้หนึ่งหลักฐานต่อคืน ผลตรวจเป็นข้อมูลส่วนตัวของคุณเท่านั้น':'You may examine one piece of evidence per night. The result is private.','ยังไม่มีหลักฐานให้ตรวจสอบ รอให้ผ่านคืนแรกก่อน':'No evidence available yet. Wait until after the first night.',
+ 'คุณใช้ความสามารถแทรกแซงไปแล้วในเกมนี้':'You have already used your interference ability this game.','เปลี่ยนเป้าหมายการตรวจสอบผู้เล่นเป็น':'Redirect the player investigation to','เลือกผู้เล่น':'Choose a player','เปลี่ยนเป้าหมายการตรวจสอบหลักฐานเป็น':'Redirect the evidence investigation to','เลือกหลักฐาน':'Choose evidence','ใช้ได้หนึ่งครั้งต่อเกม หากมีนักสืบหรือนักชันสูตรตรวจสอบในคืนนี้ ระบบจะเปลี่ยนเป้าหมายให้โดยไม่แจ้งผู้ตรวจ':'Usable once per game. If the Detective or Forensic investigates tonight, their target will be secretly redirected.','ยังไม่มีหลักฐานให้แทรกแซง รอให้ผ่านคืนแรกก่อน':'No evidence available to redirect yet. Wait until after the first night.',
+ 'เลือกผู้เล่นที่คุณสงสัยว่าเป็นมาเฟีย':'Choose the player you suspect is Mafia','เลือกผู้เล่นที่ต้องการโหวต':'Choose a player to vote for','งดออกเสียง (Skip Vote)':'Abstain (Skip Vote)','ทุกคนมีสิทธิ์ลงคะแนนหนึ่งครั้ง หรือเลือกงดออกเสียงได้ คะแนนงดออกเสียงจะแข่งขันกับคะแนนผู้เล่น':'Each player may vote once or abstain. Abstentions count toward the result.','คุณออกจากเกมแล้ว สามารถรับชมเกมต่อได้':'You have been eliminated. You may continue watching the game.','เกมจบแล้ว รีเฟรชเพื่อดูผลสรุป':'The game has ended. Refresh to view the summary.',
+ 'ลงคะแนนแล้ว ✓':'Vote Submitted ✓','ส่งคำสั่งแล้ว ✓':'Action Submitted ✓','ยืนยันการลงคะแนน':'Submit Vote','ยืนยันคำสั่งกลางคืน':'Submit Night Action','HOST ONLY · สรุปผลกลางคืน':'HOST ONLY · RESOLVE NIGHT','HOST ONLY · ปิดโหวตและเริ่มคืนใหม่':'HOST ONLY · CLOSE VOTING & START NIGHT','ปิดห้องและออก':'Close Room & Exit','ออกจากห้อง':'Leave Room','กดเพื่อเปิด/ปิด':'Click to expand/collapse','ผลตรวจหลักฐาน':'Evidence Examination','ตรวจพบความผิดปกติ':'Irregularity Detected','จริง':'GENUINE','ปลอม · ใส่ร้าย':'FORGED · FRAMED','ปลอม · ระบบ':'FABRICATED · SYSTEM','ยังไม่เปิดเผย':'NOT YET REVEALED',
+ 'เกมเริ่มแล้ว · เมืองกำลังเข้าสู่คืนแรก':'The game has begun · The city enters its first night.','รุ่งเช้ามาถึง · มีบางคนไม่ได้ตื่นขึ้นมา':'Daybreak · Someone did not wake up.','รุ่งเช้ามาถึง · ไม่มีผู้เสียชีวิตในคืนนี้':'Daybreak · No one died last night.','ถูกกำจัดในค่ำคืนที่ผ่านมา':' was eliminated last night.','ปิดการลงคะแนน · กำลังประกาศผล':'Voting closed · Announcing the result.','ถูกโหวตให้ออกจากเกม':' was voted out.','คะแนนเสมอกัน · ไม่มีใครถูกคัดออก':'The vote is tied · No one is eliminated.','ไม่มีผู้เล่นถูกโหวตออกในรอบนี้':'No player was eliminated this round.','เมืองเข้าสู่คืนที่ ':'The city enters Night ','ถูกคัดออกจากเกม':' was eliminated.','เกมจบแล้ว':'The game has ended.',
+ 'ปิดห้องนี้ใช่หรือไม่? ผู้เล่นทุกคนจะถูกนำกลับสู่หน้าหลัก และไม่สามารถกลับเข้าห้องเดิมได้':'Close this room? All players will be returned to the home page and cannot rejoin this room.','ออกจากห้องนี้หรือไม่?':'Leave this room?','ปิดห้องเรียบร้อยแล้ว':'Room closed successfully.','Host ปิดห้องแล้ว คุณถูกนำกลับสู่หน้าหลัก':'The Host closed the room. You are being returned to the home page.','เริ่มเกมใหม่หรือไม่? ระบบจะล้างผลเกมเดิมและกลับไปหน้ารอผู้เล่น':'Start a new game? Previous results will be cleared and everyone will return to the lobby.','กำหนดเวลาได้ตั้งแต่ 0.5 ถึง 60 นาที':'Timer must be between 0.5 and 60 minutes.',
+ 'กรุณาเลือกเป้าหมายก่อนส่งคำสั่ง':'Choose a target before submitting your action.','เลือกหลักฐานที่ต้องการตรวจสอบก่อนครับ':'Choose the evidence you want to examine first.','Fixer ต้องเลือกเป้าหมายผู้เล่นและหลักฐานก่อนครับ':'The Fixer must choose both a player and a piece of evidence.','ใส่ชื่อผู้เล่นก่อนครับ':'Enter a player name first.','ใส่ชื่อและรหัสห้องก่อนครับ':'Enter your name and room code first.','กำลังสร้างห้อง...':'Creating room...','สร้างห้องสำเร็จ':'Room created successfully','กำลังเข้าร่วมห้อง...':'Joining room...','กรุณาใส่ชื่อผู้เล่น':'Please enter a player name','สร้างห้องไม่สำเร็จ':'Could not create room','ไม่พบห้องนี้':'Room not found','ห้องนี้เริ่มเกมแล้ว':'This game has already started','ห้องเต็มแล้ว':'Room is full','ต้องใช้รหัสผู้เล่น':'Player token required','รหัสผู้เล่นไม่ถูกต้อง กรุณาเข้าห้องใหม่':'Invalid player token. Please rejoin the room.','ไม่พบห้อง':'Room not found','เฉพาะ Host ปรับเวลาได้':'Only the Host can change the timer.','เฉพาะ Host หยุดเวลาได้':'Only the Host can pause the timer.','เฉพาะ Host เดินเวลาได้':'Only the Host can resume the timer.','เฉพาะ Host ปิดห้องได้':'Only the Host can close the room.','เฉพาะ Host เริ่มเกมใหม่ได้':'Only the Host can restart the game.','เกมยังไม่ได้เริ่ม':'The game has not started yet.','เชื่อมต่อไม่สำเร็จ':'Connection failed'
+ };
+ const EN_ERROR=(s)=>{let out=String(s||'');for(const [th,en] of Object.entries(EN_TEXT).sort((a,b)=>b[0].length-a[0].length))out=out.split(th).join(en);return out;};
+ const bilingualOriginals=new WeakMap();
+ function translateDOM(){
+  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let node;
+  while((node=walker.nextNode())){if(!bilingualOriginals.has(node))bilingualOriginals.set(node,node.nodeValue);const original=bilingualOriginals.get(node);const translated=currentLanguage==='en'?EN_ERROR(original):original;if(node.nodeValue!==translated)node.nodeValue=translated;}
+  document.querySelectorAll('input[placeholder], [aria-label], [title]').forEach(el=>{for(const attr of ['placeholder','aria-label','title']){if(!el.hasAttribute(attr))continue;const key='i18nOriginal'+attr;if(!el.dataset[key])el.dataset[key]=el.getAttribute(attr);el.setAttribute(attr,currentLanguage==='en'?EN_ERROR(el.dataset[key]):el.dataset[key]);}});
+ }
+ let bilingualObserver;
+ function startBilingualObserver(){if(bilingualObserver)return;bilingualObserver=new MutationObserver(()=>{if(currentLanguage==='en')translateDOM();});bilingualObserver.observe(document.body,{subtree:true,childList:true,characterData:true});}
+
+let currentLanguage='th';
+function setLanguage(lang){currentLanguage=lang==='en'?'en':'th';document.documentElement.lang=currentLanguage;
+ document.querySelectorAll('#langTH,#langEN').forEach(b=>b.classList.toggle('active',b.id===(currentLanguage==='th'?'langTH':'langEN')));
+ const dict=I18N[currentLanguage];
+ document.querySelectorAll('h2,p.hint,label:not(.role-check),.role-check span,button,.phase-guide-copy,.phase-role-hint').forEach(el=>{
+  if(!el.dataset.thText)el.dataset.thText=el.textContent;
+  const thai=el.dataset.thText.trim();if(currentLanguage==='th')el.textContent=el.dataset.thText;else if(dict[thai])el.textContent=dict[thai];
+ });
+ if(onlineState)renderOnlineEvidence(onlineState);
+}
+// Language controls are initialized after onlineState to avoid the temporal-dead-zone error.
+
+// ONLINE MODE: server-authoritative rooms, player tokens, and short polling for live updates.
+const SB_URL='https://ppsqmlnayyqpivuyisjx.supabase.co';
+const SB_KEY='sb_publishable_mc7GxdnQxESqjc0Ctm0vzA_PtbxTuFH';
+const GAME_API=SB_URL+'/functions/v1/mafia-game';
+let onlineToken='',onlineRoom='',onlineState=null,onlineTimer=null,onlineBusy=false,onlineSelected='';
+let lastVisualPhase='',lastVisualStatus='',lastVisualRole='',lastPlayersMarkup='',lastActionMarkup='',lastOnlineEventId=null,lastAnnouncedEliminationId=null,phaseSceneQueue=[],phaseScenePlaying=false,autoAdvanceKey='',autoAdvanceInFlight=false,autoAdvanceRetryAt=0;
+$('langTH').addEventListener('click',()=>setLanguage('th'));$('langEN').addEventListener('click',()=>setLanguage('en'));setLanguage('th');startBilingualObserver();
+const onlineCall=async(payload)=>{
+ const res=await fetch(GAME_API,{method:'POST',headers:{'Content-Type':'application/json','apikey':SB_KEY},body:JSON.stringify(payload)});
+ const data=await res.json();if(!res.ok||data.error)throw new Error(data.error||'เชื่อมต่อไม่สำเร็จ');return data;
+};
+const onlineMsg=t=>{$('onlineMessage').textContent=t};
+const onlineShow=()=>{
+ $('entryModal')?.classList.add('hidden');$('onlineEntry').classList.add('hidden');$('game').classList.add('hidden');$('end').classList.add('hidden');$('onlineGame').classList.remove('hidden');
+ document.body.classList.add('online-room-active');
+ window.scrollTo({top:0,behavior:'instant'});
+ $('onlineRoomLabel').textContent=onlineRoom;
+};
+async function enterOnline(data){
+ onlineToken=data.token;onlineRoom=data.roomCode;lastOnlineEventId=null;
+ sessionStorage.setItem('mafiaOnlineToken',onlineToken);sessionStorage.setItem('mafiaOnlineRoom',onlineRoom);
+ onlineShow();await refreshOnline();if(onlineTimer)clearInterval(onlineTimer);onlineTimer=setInterval(refreshOnline,1800);
+}
+function fitAnnouncementPlayerName(nameEl){
+ if(!nameEl)return;
+ nameEl.style.fontSize='';
+ const maxSize=Math.min(30,window.innerWidth*0.02);
+ const minSize=10;
+ let size=maxSize;
+ nameEl.style.fontSize=size+'px';
+ while(nameEl.scrollWidth>nameEl.clientWidth && size>minSize){
+  size-=1;
+  nameEl.style.fontSize=size+'px';
+ }
+}
+function playPhaseCurtain(title,sub,kind='phase',details={}){
+ phaseSceneQueue.push({title,sub,kind,...details});
+ if(phaseScenePlaying)return;
+ const showNext=()=>{
+  const scene=phaseSceneQueue.shift();
+  if(!scene){phaseScenePlaying=false;return;}
+  phaseScenePlaying=true;
+  const el=$('phaseCurtain');
+  el.classList.remove('play'); Array.from(el.classList).filter(name=>name.startsWith('scene-')).forEach(name=>el.classList.remove(name));
+  el.classList.add('scene-'+scene.kind);
+  $('curtainTitle').textContent=scene.title;
+  $('curtainSub').textContent=scene.sub;
+  if(scene.kind==='death'||scene.kind==='safe'){
+   $('daybreakImage').src=scene.kind==='death'?'./MAFIA-DAYBREAK-DEATH-TEMPLATE.png':'./MAFIA-DAYBREAK-NO-DEATH.png';
+   $('daybreakPlayerName').textContent=scene.playerName||'';
+   $('daybreakDate').textContent='วันที่ '+(scene.day||1);
+   requestAnimationFrame(()=>fitAnnouncementPlayerName($('daybreakPlayerName')));
+  }else if(scene.kind==='elimination'){
+   $('eliminationImage').src='./Mafia%20Elimination%20Courtroom%20Template.png';
+   $('eliminationPlayerName').textContent=scene.playerName||'';
+   $('eliminationDate').textContent='วันที่ '+(scene.day||1);
+   requestAnimationFrame(()=>fitAnnouncementPlayerName($('eliminationPlayerName')));
+  }
+  void el.offsetWidth;
+  el.classList.add('play');
+  setTimeout(()=>{
+   el.classList.remove('play');
+   setTimeout(showNext,220);
+  },4100);
+ };
+ showNext();
+}
+function updateOnlineCountdown(){
+ const el=$('onlineCountdown');
+ if(!el)return;
+ const room=onlineState?.room||{};
+ if(room.status!=='in_game'){el.textContent='--:--';el.classList.remove('urgent');return;}
+ const remaining=room.timerIsPaused?Math.max(0,Number(room.pausedRemainingSeconds)||0):Math.max(0,Math.ceil((Date.parse(room.phaseEndsAt)-Date.now())/1000));
+ const mm=String(Math.floor(remaining/60)).padStart(2,'0');
+ const ss=String(remaining%60).padStart(2,'0');
+ el.textContent=mm+':'+ss;
+ el.classList.toggle('urgent',remaining<=15&&!room.timerIsPaused);
+ if(remaining===0&&!room.timerIsPaused){
+  const key=[room.roomCode,room.phase,room.round,room.phaseEndsAt].join(':');
+  if(autoAdvanceKey!==key&&!autoAdvanceInFlight&&Date.now()>=autoAdvanceRetryAt){
+   autoAdvanceKey=key;autoAdvanceInFlight=true;
+   onlineCall({op:'advance',token:onlineToken}).then(()=>refreshOnline()).catch(()=>{autoAdvanceKey='';autoAdvanceRetryAt=Date.now()+4000;}).finally(()=>{autoAdvanceInFlight=false;});
+  }
+ }
+}
+if(!window.__mafiaCountdownTicker)window.__mafiaCountdownTicker=setInterval(updateOnlineCountdown,250);
+function exitOnlineToHome(message=''){
+ if(onlineTimer)clearInterval(onlineTimer);
+ onlineTimer=null;onlineToken='';onlineRoom='';onlineState=null;onlineBusy=false;
+ lastVisualPhase='';lastVisualStatus='';lastVisualRole='';lastPlayersMarkup='';lastActionMarkup='';lastOnlineEventId=null;
+ sessionStorage.removeItem('mafiaOnlineToken');sessionStorage.removeItem('mafiaOnlineRoom');
+ $('onlineHostActionStatus').classList.add('hidden');
+ $('onlineGame').classList.add('hidden');$('onlineEntry').classList.remove('hidden');
+ $('entryModal')?.classList.add('hidden');document.body.classList.remove('online-room-active','room-sidebar-open');
+ window.scrollTo({top:0,behavior:'instant'});
+ if(message)alert(message);
+}
+async function refreshOnline(){
+ if(!onlineToken||onlineBusy)return;onlineBusy=true;
+ try{
+  const s=await onlineCall({op:'state',token:onlineToken});
+  if((s.events||[]).some(event=>event.event_type==='room_closed')){
+   exitOnlineToHome('Host ปิดห้องแล้ว คุณถูกนำกลับสู่หน้าหลัก');
+   return;
+  }
+  onlineState=s;updateOnlineCountdown();
+  const visualPhase=s.room.status==='lobby'?'lobby':s.room.phase;
+  $('onlineGame').classList.toggle('phase-night',visualPhase==='night');
+  $('onlineGame').classList.toggle('phase-day',visualPhase==='day');
+  if(lastVisualPhase!==visualPhase||onlineState.room.round!==s.room.round)autoAdvanceKey='';lastVisualPhase=visualPhase;lastVisualStatus=s.room.status;
+  $('onlineConn').textContent='LIVE';
+  $('onlinePhaseLabel').textContent=s.room.status==='lobby'?'กำลังรอผู้เล่น':s.room.phase==='night'?'คืนที่ '+s.room.round:s.room.phase==='day'?'วันที่ '+s.room.round:'จบเกม';
+  $('onlineTimerPhase').textContent=s.room.status==='lobby'?'รอเริ่มเกม':s.room.phase==='night'?'คืนที่ '+s.room.round:s.room.phase==='day'?'วันที่ '+s.room.round:'เกมจบแล้ว';
+  $('onlineTimerState').textContent=s.room.status!=='in_game'?'นาฬิกาจะเริ่มเมื่อ Host เริ่มเกม':s.room.timerIsPaused?'หยุดเวลาอยู่ · กดเดินเวลาต่อเมื่อพร้อม':'กำลังนับถอยหลังจาก Server';
+  $('onlineTimerHostControls').classList.toggle('hidden',!s.me.isHost||!['lobby','in_game'].includes(s.room.status));
+  const timerValues={timerNightMinutes:(s.room.nightDurationSeconds||90)/60,timerDayMinutes:(s.room.dayDurationSeconds||180)/60,timerVotingMinutes:(s.room.votingDurationSeconds||60)/60};
+  for(const [id,value] of Object.entries(timerValues)){const input=$(id);if(input&&document.activeElement!==input)input.value=String(value);}
+  $('timerPauseResume').classList.toggle('hidden',s.room.status!=='in_game');
+  $('timerPauseResume').textContent=s.room.timerIsPaused?'เดินเวลาต่อ':'หยุดเวลา';
+  $('timerPauseResume').disabled=s.room.status!=='in_game';
+  const playersMarkup=(s.players||[]).map(p=>'<div class="player '+(!p.is_alive?'dead':'')+'"><span>'+escapeOnline(p.display_name)+(p.is_host?' ★':'')+'</span><span class="hint">'+(p.is_alive?'มีชีวิต':'ออกจากเกม')+'</span></div>').join('');
+  if(playersMarkup!==lastPlayersMarkup){$('onlinePlayers').innerHTML=playersMarkup;lastPlayersMarkup=playersMarkup;}
+  $('onlineCount').textContent='ผู้เล่น '+s.players.length+' / 15 คน';
+  $('lobbyRoomCode').textContent=onlineRoom||'------';
+  const hostStatusPanel=$('onlineHostActionStatus');
+  const isHostView=!!s.me.isHost&&s.room.status==='in_game';
+  hostStatusPanel.classList.toggle('hidden',!isHostView);
+  if(isHostView){
+   const progress=s.hostActionProgress||{submitted:0,eligible:0};
+   const submitted=Number(progress.submitted)||0;
+   const eligible=Number(progress.eligible)||0;
+   $('onlineHostStatusTitle').textContent=s.room.phase==='day'?'สถานะการโหวต':'สถานะการกระทำ';
+   $('onlineHostStatusHint').textContent='แสดงเฉพาะจำนวนคำสั่งที่ส่งแล้ว ไม่เปิดเผยชื่อหรือบทบาทของผู้เล่น';
+   $('onlineVoteProgress').classList.remove('hidden');
+   $('onlineVoteProgress').textContent='ส่งแล้ว '+submitted+' / '+eligible+' คน'+(eligible>submitted?' · รอ '+(eligible-submitted)+' คน':' · ครบแล้ว');
+   $('onlineHostActionRows').classList.add('hidden');
+  }
+  $('onlineLobby').classList.toggle('hidden',s.room.status!=='lobby');
+  $('onlinePlay').classList.toggle('hidden',s.room.status==='lobby');
+  $('onlineHostSettings').classList.toggle('hidden',!s.me.isHost);
+  $('onlineGuestWaiting').classList.toggle('hidden',!!s.me.isHost);
+  $('onlineStart').disabled=s.players.length<4;
+  $('onlineStart').textContent='เริ่มเกม ('+s.players.length+' คน)';
+  const survivorStatus=s.me.role==='survivor'?(s.me.survivorSaved?'<div class="pill">ใช้สิทธิ์รอดแล้ว</div>':'<div class="pill">สิทธิ์รอดจากการโจมตี: 1 ครั้ง</div>'):'';const roleMarkup='<div class="hint">บทบาทลับของคุณ</div><div class="role">'+(roleNames[s.me.role]||'ยังไม่เริ่มเกม')+'</div><div class="hint">'+(roleDesc[s.me.role]||'รอ Host เริ่มเกม')+'</div>'+survivorStatus;
+  if($('onlineMyRole').innerHTML!==roleMarkup)$('onlineMyRole').innerHTML=roleMarkup;
+  if(s.me.role&&s.me.role!==lastVisualRole){$('onlineMyRole').classList.remove('role-reveal');void $('onlineMyRole').offsetWidth;$('onlineMyRole').classList.add('role-reveal');lastVisualRole=s.me.role;}
+  $('onlineInspection').classList.toggle('hidden',!s.me.inspection);
+  if(s.me.inspection)$('onlineInspection').textContent='ผลตรวจล่าสุด: '+s.me.inspection.name+' '+(s.me.inspection.role==='mafia'?'เป็นมาเฟีย':'ไม่ใช่มาเฟีย');
+  const isNight=s.room.phase==='night';
+  const phaseRoleCopy={
+   mafia:'คุณอยู่ฝ่ายมาเฟีย · เลือกชาวเมืองหนึ่งคนเป็นเป้าหมายการกำจัดคืนนี้',
+   doctor:'คุณคือหมอ · เลือกผู้เล่นหนึ่งคนที่ต้องการปกป้อง รวมถึงตัวคุณเองได้',
+   detective:'คุณคือนักสืบ · เลือกผู้เล่นหนึ่งคนเพื่อตรวจสอบว่าเป็นมาเฟียหรือไม่',
+   forensic:'คุณคือนักชันสูตร · เลือกหลักฐานหนึ่งชิ้นเพื่อตรวจสอบที่มาและความสอดคล้อง',
+   fixer:'คุณคือ The Fixer · คุณสามารถแทรกแซงการตรวจสอบได้หนึ่งครั้งตลอดเกม',
+   survivor:s.me.survivorSaved?'คุณคือผู้รอดชีวิต · ใช้โอกาสรอดจากการโจมตีแล้ว':'คุณคือผู้รอดชีวิต · คุณมีโอกาสรอดจากการโจมตีของมาเฟียได้อีกหนึ่งครั้ง',
+   citizen:'คุณคือชาวเมือง · คืนนี้ไม่มีคำสั่งให้ส่ง พักผ่อนและรอรุ่งเช้า'
+  };
+  const roleCopy=phaseRoleCopy[s.me.role]||'รอ Host ดำเนินเกม';
+  $('onlineActionTitle').textContent=isNight?'การกระทำในเวลากลางคืน':'ลงคะแนนในที่ประชุม';
+  const guide=$('onlinePhaseGuide');
+  guide.classList.toggle('day-guide',!isNight);
+  const guideTitle=isNight?'NIGHT PHASE · ช่วงกลางคืน':'DAY PHASE · ช่วงประชุมและลงคะแนน';
+  const guideCopy=isNight
+   ?(s.me.isAlive?roleCopy:'คุณออกจากเกมแล้ว · รับชมเหตุการณ์และรอผลการประชุม'): 'อ่านผลเมื่อคืนและแฟ้มหลักฐาน พูดคุยกับผู้เล่น จากนั้นเลือกว่าจะโหวตใครหรือ งดออกเสียง';
+  const guideStatus=!s.me.isAlive?'สถานะ: ผู้ชมเกม':(s.me.hasActed?(isNight?'ส่งคำสั่งกลางคืนแล้ว · รอ Host สรุปคืน':'ส่งคะแนนแล้ว · รอ Host ปิดการลงคะแนน'):(isNight?(s.me.role==='citizen'?'คืนนี้ไม่ต้องส่งคำสั่ง':'ขั้นตอนปัจจุบัน: เลือกเป้าหมายและยืนยันคำสั่ง'):'ขั้นตอนปัจจุบัน: อภิปราย → เลือกผู้ต้องสงสัย → ยืนยันคะแนน'));
+  guide.innerHTML='<div class="phase-guide-kicker">'+(isNight?'THE CITY FALLS ASLEEP':'THE TOWN MUST DECIDE')+'</div><h2 class="phase-guide-title">'+guideTitle+'</h2><p class="phase-guide-copy">'+escapeOnline(guideCopy)+'</p><div class="phase-guide-steps"><span class="phase-guide-step '+(isNight?'active':'done')+'">1 · '+(isNight?'เลือกความสามารถ':'อ่านเบาะแส')+'</span><span class="phase-guide-step '+(!isNight?'active':'')+'">2 · '+(isNight?'รอรุ่งเช้า':'อภิปราย')+'</span><span class="phase-guide-step">3 · '+(isNight?'Host สรุปคืน':'ลงคะแนน')+'</span></div><div class="phase-guide-status '+(s.me.hasActed?'complete':'')+'">'+escapeOnline(guideStatus)+'</div>';
+  const alivePlayers=s.players.filter(p=>p.is_alive&&p.id!==s.me.id);
+  let html='';
+  if(s.me.isAlive&&isNight&&s.me.role==='mafia')html='<label>เป้าหมายที่ต้องการกำจัด</label><select id="onlineTarget"><option value="">เลือกชาวเมืองหนึ่งคน</option>'+alivePlayers.filter(p=>p.id!==s.me.id).map(p=>'<option value="'+p.id+'">'+escapeOnline(p.display_name)+'</option>').join('')+'</select><p class="phase-role-hint">เลือกเป้าหมายเพียงหนึ่งคน แล้วกดยืนยันคำสั่ง ระบบจะจัดทำแฟ้มหลักฐานให้อัตโนมัติในตอนเช้า</p>';
+  if(s.me.isAlive&&isNight&&s.me.role==='doctor')html='<label>ผู้เล่นที่ต้องการปกป้อง</label><select id="onlineTarget"><option value="">เลือกผู้เล่นที่ต้องการช่วย</option>'+s.players.filter(p=>p.is_alive).map(p=>'<option value="'+p.id+'">'+escapeOnline(p.display_name)+'</option>').join('')+'</select><p class="phase-role-hint">คุณสามารถเลือกปกป้องตัวเองหรือผู้เล่นคนอื่นได้หนึ่งคน</p>';
+  if(s.me.isAlive&&isNight&&s.me.role==='detective')html='<label>ผู้เล่นที่ต้องการตรวจสอบ</label><select id="onlineTarget"><option value="">เลือกผู้เล่นที่ต้องการตรวจสอบ</option>'+alivePlayers.map(p=>'<option value="'+p.id+'">'+escapeOnline(p.display_name)+'</option>').join('')+'</select><p class="phase-role-hint">ผลตรวจสอบจะแสดงให้คุณเห็นเป็นการส่วนตัวเท่านั้น</p>';
+  if(s.me.isAlive&&isNight&&s.me.role==='forensic'){
+   const evs=s.evidence||[];
+   html=evs.length
+    ?'<label>หลักฐานที่ต้องการตรวจสอบ</label><select id="onlineEvidenceTarget"><option value="">เลือกหลักฐานหนึ่งชิ้น</option>'+evs.map(e=>'<option value="'+e.id+'">รอบ '+e.round_number+' · '+escapeOnline(e.title)+'</option>').join('')+'</select><p class="phase-role-hint">ตรวจสอบได้หนึ่งหลักฐานต่อคืน ผลตรวจเป็นข้อมูลส่วนตัวของคุณเท่านั้น</p>'
+    :'<p class="hint">ยังไม่มีหลักฐานให้ตรวจสอบ รอให้ผ่านคืนแรกก่อน</p>';
+  }
+  if(s.me.isAlive&&isNight&&s.me.role==='fixer'){
+   if(s.me.fixerUsed) html='<div class="notice">คุณใช้ความสามารถแทรกแซงไปแล้วในเกมนี้</div>';
+   else {
+    const evs=s.evidence||[];
+    html=evs.length
+     ?'<label>เปลี่ยนเป้าหมายการตรวจสอบผู้เล่นเป็น</label><select id="onlineTarget"><option value="">เลือกผู้เล่น</option>'+alivePlayers.map(p=>'<option value="'+p.id+'">'+escapeOnline(p.display_name)+'</option>').join('')+'</select><label>เปลี่ยนเป้าหมายการตรวจสอบหลักฐานเป็น</label><select id="onlineEvidenceTarget"><option value="">เลือกหลักฐาน</option>'+evs.map(e=>'<option value="'+e.id+'">รอบ '+e.round_number+' · '+escapeOnline(e.title)+'</option>').join('')+'</select><p class="phase-role-hint">ใช้ได้หนึ่งครั้งต่อเกม หากมีนักสืบหรือนักชันสูตรตรวจสอบในคืนนี้ ระบบจะเปลี่ยนเป้าหมายให้โดยไม่แจ้งผู้ตรวจ</p>'
+     :'<p class="hint">ยังไม่มีหลักฐานให้แทรกแซง รอให้ผ่านคืนแรกก่อน</p>';
+   }
+  }
+  if(s.me.isAlive&&s.room.phase==='day')html='<label>เลือกผู้เล่นที่คุณสงสัยว่าเป็นมาเฟีย</label><select id="onlineTarget"><option value="">เลือกผู้เล่นที่ต้องการโหวต</option>'+alivePlayers.map(p=>'<option value="'+p.id+'">'+escapeOnline(p.display_name)+'</option>').join('')+'<option value="__SKIP_VOTE__">งดออกเสียง (Skip Vote)</option></select><p class="phase-role-hint">ทุกคนมีสิทธิ์ลงคะแนนหนึ่งครั้ง หรือเลือกงดออกเสียงได้ คะแนนงดออกเสียงจะแข่งขันกับคะแนนผู้เล่น</p>';
+  if(!s.me.isAlive)html='<p class="hint">คุณออกจากเกมแล้ว สามารถรับชมเกมต่อได้</p>';
+  if(s.room.status==='finished')html='<div class="notice">เกมจบแล้ว รีเฟรชเพื่อดูผลสรุป</div>';
+  if(html!==lastActionMarkup){
+   const previousTarget=$('onlineTarget')?.value||'';
+   const previousEvidence=$('onlineEvidenceTarget')?.value||'';
+   $('onlineActionArea').innerHTML=html;
+   const nextTarget=$('onlineTarget');
+   if(nextTarget&&previousTarget&&Array.from(nextTarget.options).some(option=>option.value===previousTarget)) nextTarget.value=previousTarget;
+   const nextEvidence=$('onlineEvidenceTarget');
+   if(nextEvidence&&previousEvidence&&Array.from(nextEvidence.options).some(option=>option.value===previousEvidence)) nextEvidence.value=previousEvidence;
+   lastActionMarkup=html;
+  }
+  const actionAvailable=s.me.isAlive&&((s.room.phase==='night'&&(['mafia','doctor','detective'].includes(s.me.role)||(s.me.role==='forensic'&&(s.evidence||[]).length>0)||(s.me.role==='fixer'&&!s.me.fixerUsed&&(s.evidence||[]).length>0)))||(s.room.phase==='day'));
+  // Submission state is authoritative from the server and scoped to the current round + phase.
+  // Do not retain a browser-side submitted flag across phase changes.
+  const alreadySubmitted=!!s.me.hasActed;
+  delete $('onlineSubmit').dataset.actionStateKey;
+  $('onlineSubmit').classList.toggle('hidden',!actionAvailable);
+  $('onlineSubmit').disabled=!actionAvailable||alreadySubmitted;
+  $('onlineSubmit').classList.toggle('action-submitted',alreadySubmitted);
+  $('onlineSubmit').textContent=alreadySubmitted
+   ?(s.room.phase==='day'?'ลงคะแนนแล้ว ✓':'ส่งคำสั่งแล้ว ✓')
+   :(s.room.phase==='day'?'ยืนยันการลงคะแนน':'ยืนยันคำสั่งกลางคืน');
+  $('onlineAdvance').classList.toggle('hidden',!s.me.isHost||s.room.status!=='in_game');$('onlineHostAdvanceHint').classList.toggle('hidden',!s.me.isHost||s.room.status!=='in_game');
+  $('onlineAdvance').textContent=s.room.phase==='night'?'HOST ONLY · สรุปผลกลางคืน':'HOST ONLY · ปิดโหวตและเริ่มคืนใหม่';
+  $('onlineRestart').classList.toggle('hidden',!s.me.isHost||s.room.status!=='finished');
+  $('onlineRestart').disabled=!s.me.isHost||s.room.status!=='finished';
+  $('onlineLeave').textContent=s.me.isHost?'ปิดห้องและออก':'ออกจากห้อง';
+  renderOnlineEvidence(s);
+  const evidenceCount=$('onlineEvidenceCount');
+  if(evidenceCount) evidenceCount.textContent=(s.evidence||[]).length+' รายการ · กดเพื่อเปิด/ปิด';
+  const forensicEvents=(s.events||[]).filter(e=>e.event_type==='private_forensic')
+    .slice().sort((a,b)=>Number(b.id)-Number(a.id));
+  const forensicPanel=$('onlineForensicPanel');
+  forensicPanel.classList.toggle('hidden',forensicEvents.length===0);
+  $('onlineForensicReports').innerHTML=forensicEvents.map(e=>{
+    const raw=String(e.public_message||'');
+    const cleaned=raw.replace(/^รายงาน Forensic\\s*[·|:]\\s*/,'');
+    const parts=cleaned.split(' · ');
+    const title=parts.length>1?parts.slice(0,-1).join(' · '):'ผลตรวจหลักฐาน';
+    const finding=parts.length>1?parts[parts.length-1]:cleaned;
+    const isGenuine=/หลักฐานจริง|ความสอดคล้องของข้อมูลต้นทาง/.test(finding);
+    const status=isGenuine?'GENUINE':'ตรวจพบความผิดปกติ';
+    return '<article class="forensic-report"><div class="forensic-report-top"><span class="forensic-round">ROUND '+escapeOnline(e.round_number||'–')+'</span><span class="forensic-status">'+status+'</span></div><h3>'+escapeOnline(title)+'</h3><p>'+escapeOnline(finding)+'</p></article>';
+  }).join('');
+  $('onlineLog').innerHTML=(s.events||[]).filter(e=>e.event_type!=='private_forensic').map(e=>'<p>• '+escapeOnline(e.public_message)+'</p>').join('');
+  const orderedEvents=(s.events||[]).slice().sort((a,b)=>Number(a.id)-Number(b.id));
+  if(lastOnlineEventId===null){
+   lastOnlineEventId=orderedEvents.reduce((max,e)=>Math.max(max,Number(e.id)||0),0);
+  }else{
+   const freshEvents=orderedEvents.filter(e=>Number(e.id)>lastOnlineEventId);
+   const phaseEvents=freshEvents.filter(e=>['game_started','night_result','vote_result','game_over'].includes(e.event_type));
+   const privateForensicEvents=freshEvents.filter(e=>e.event_type==='private_forensic');
+   // One announcement per state change: combine the phase title and its result in a single curtain.
+   const gameOverEvent=phaseEvents.find(e=>e.event_type==='game_over');
+   const nightResultEvent=phaseEvents.find(e=>e.event_type==='night_result');
+   const voteResultEvent=phaseEvents.find(e=>e.event_type==='vote_result');
+   const gameStartedEvent=phaseEvents.find(e=>e.event_type==='game_started');
+   if(gameOverEvent){
+    const message=String(gameOverEvent.public_message||'เกมจบแล้ว');
+    const eliminated=gameOverEvent.target_player_id?(s.players||[]).find(p=>p.id===gameOverEvent.target_player_id):null;
+    const summary=eliminated?'ผู้ถูกคัดออก: '+eliminated.display_name+' · '+message:message;
+    playPhaseCurtain('GAME OVER',summary,'gameover');
+    if(gameOverEvent.target_player_id)lastAnnouncedEliminationId=gameOverEvent.target_player_id;
+   }else if(nightResultEvent){
+    const message=String(nightResultEvent.public_message||'รุ่งเช้ามาถึง');
+    const eliminated=nightResultEvent.target_player_id?(s.players||[]).find(p=>p.id===nightResultEvent.target_player_id):null;
+    const summary=eliminated?'รุ่งเช้ามาถึง · '+eliminated.display_name+' ถูกกำจัดเมื่อคืน · '+message:message;
+    playPhaseCurtain('DAYBREAK',summary,nightResultEvent.target_player_id?'death':'safe',{playerName:eliminated?.display_name||'',day:s.room.round});
+    if(nightResultEvent.target_player_id)lastAnnouncedEliminationId=nightResultEvent.target_player_id;
+   }else if(voteResultEvent){
+    const message=String(voteResultEvent.public_message||'ปิดการลงคะแนนแล้ว');
+    const eliminated=voteResultEvent.target_player_id?(s.players||[]).find(p=>p.id===voteResultEvent.target_player_id):null;
+    const summary=eliminated
+     ?'ผลการลงคะแนน · '+eliminated.display_name+' ถูกโหวตให้ออกจากเกม · '+message+' · เข้าสู่คืนที่ '+s.room.round
+     :'ผลการลงคะแนน · '+message+' · เข้าสู่คืนที่ '+s.room.round;
+    const tied=/เสมอ|ไม่เป็นเอกฉันท์/.test(message);
+    if(eliminated){
+     playPhaseCurtain('ELIMINATION',summary,'elimination',{playerName:eliminated.display_name,day:voteResultEvent.round_number||s.room.round});
+    }else{
+     playPhaseCurtain('NIGHT FALLS',summary,tied?'safe':'phase');
+    }
+    if(voteResultEvent.target_player_id)lastAnnouncedEliminationId=voteResultEvent.target_player_id;
+   }else if(gameStartedEvent){
+    playPhaseCurtain('THE FIRST NIGHT','เกมเริ่มแล้ว · เมืองกำลังเข้าสู่คืนแรก','phase');
+   }
+   // Forensic findings remain in the private report panel and do not create an extra phase screen.
+   if(orderedEvents.length)lastOnlineEventId=Math.max(lastOnlineEventId,...orderedEvents.map(e=>Number(e.id)||0));
+  }
+  if(s.room.status==='finished')$('onlinePhaseLabel').textContent='เกมจบแล้ว';
+ }catch(e){$('onlineConn').textContent='RETRY';$('onlinePhaseLabel').textContent=e.message}
+ finally{onlineBusy=false}
+}
+function evidenceTextEN(value){
+ const v=String(value||'');
+ const exact={
+  'รายงานความเคลื่อนไหวเมื่อคืน':'Overnight Activity Report',
+  'ไม่พบการโจมตีที่มีผลสำเร็จในคืนที่ผ่านมา':'No successful attack was recorded last night.',
+  'ร่องรอยการโจมตีที่ถูกขัดขวาง':'Trace of a Prevented Attack',
+  'บันทึกเป้าหมายของเหตุฆาตกรรม':'Murder Target Record',
+  'ร่องรอยคำสั่งที่ไม่เป็นเอกฉันท์':'Conflicting Orders Trace',
+  'การเลือกเป้าหมายของฝ่ายโจมตีมีคะแนนเสมอกัน จึงไม่มีการโจมตีที่สำเร็จ':'The attackers were tied on their target selection, so no attack succeeded.',
+  'รายงานพยานบริเวณใกล้เคียง':'Nearby Witness Report',
+  'วัตถุส่วนบุคคลที่ถูกบันทึกไว้':'Recorded Personal Belonging',
+  'บันทึกการเข้าออกพื้นที่':'Area Access Record',
+  'ร่องรอยการติดต่อก่อนเกิดเหตุ':'Pre-Incident Communication Trace',
+  'คำให้การที่มีรายละเอียดคลาดเคลื่อน':'Inconsistent Witness Statement',
+  'บันทึกการพบเห็นที่ยังขาดการยืนยัน':'Unverified Sighting Record',
+  'สร้างจากผลเหตุการณ์จริง':'Generated from the actual game events',
+  'ระบบสร้างหลักฐานจำลอง':'System-generated simulated evidence',
+  'บันทึกการโจมตี':'Attack Record','การโจมตีที่ถูกขัดขวาง':'Prevented Attack',
+  'คำสั่งไม่เป็นเอกฉันท์':'Conflicting Orders','รายงานกลางคืน':'Night Report',
+  'คำให้การ':'Witness Statement','วัตถุต้องสงสัย':'Suspicious Object',
+  'จริง':'GENUINE','ปลอม · ใส่ร้าย':'FORGED · FRAMED','ปลอม · ระบบ':'FABRICATED · SYSTEM',
+  'ยังไม่เปิดเผย':'NOT YET REVEALED','หลักฐาน':'Evidence'
+ };
+ if(exact[v])return exact[v];
+ let m;
+ if((m=v.match(/^มีการโจมตีมุ่งเป้าไปที่ (.+) แต่เป้าหมายรอดชีวิตจากเหตุการณ์เมื่อคืน$/)))return 'An attack targeted '+m[1]+', but the target survived last night.';
+ if((m=v.match(/^ข้อมูลเหตุการณ์ยืนยันว่า (.+) เป็นเป้าหมายของการโจมตีเมื่อคืน$/)))return 'Incident records confirm that '+m[1]+' was targeted last night.';
+ if((m=v.match(/^มีผู้ให้ข้อมูลว่าเห็น (.+) อยู่ใกล้พื้นที่เกิดเหตุในช่วงเวลาที่คาดว่าเกิดเหตุ$/)))return 'A source reported seeing '+m[1]+' near the scene around the estimated time of the incident.';
+ if((m=v.match(/^มีการบันทึกพบสิ่งของที่อาจเชื่อมโยงกับ (.+) ในเส้นทางใกล้จุดเกิดเหตุ$/)))return 'An item potentially linked to '+m[1]+' was recorded along a route near the scene.';
+ if((m=v.match(/^ข้อมูลการเข้าออกพื้นที่ระบุว่ามีความเคลื่อนไหวของ (.+) ในช่วงเวลาใกล้เคียงกับเหตุการณ์$/)))return 'Area access records show activity by '+m[1]+' around the time of the incident.';
+ if((m=v.match(/^พบข้อมูลการติดต่อที่ยังตรวจสอบที่มาไม่ได้ ซึ่งอาจเชื่อมโยงกับ (.+) ก่อนเกิดเหตุ$/)))return 'Unverified communication records may link '+m[1]+' to the period before the incident.';
+ if((m=v.match(/^คำให้การหนึ่งกล่าวถึง (.+) ในบริเวณเกิดเหตุ แต่ช่วงเวลายังไม่สอดคล้องกับข้อมูลอื่น$/)))return 'A statement places '+m[1]+' at the scene, but its timing conflicts with other information.';
+ if((m=v.match(/^มีรายงานพบ (.+) บนเส้นทางใกล้เคียง แต่ยังไม่มีหลักฐานยืนยันตัวบุคคล$/)))return 'A report places '+m[1]+' on a nearby route, but the identity has not been confirmed.';
+ return v;
+}
+function renderOnlineEvidence(s){
+ const panel=$('onlineEvidencePanel');
+ const visible=(s.room.phase==='day'||s.room.status==='finished')&&(s.evidence||[]).length>0;
+ panel.classList.toggle('hidden',!visible);
+ if(!visible)return;
+ const finished=s.room.status==='finished';
+ const en=currentLanguage==='en';
+ const people=new Map((s.players||[]).map(p=>[p.id,p.display_name]));
+ const evidence=[...(s.evidence||[])].sort((a,b)=>{
+  const roundDiff=Number(b.round_number||0)-Number(a.round_number||0);
+  if(roundDiff) return roundDiff;
+  return Date.parse(b.created_at||0)-Date.parse(a.created_at||0);
+ });
+ $('onlineEvidenceIntro').textContent=en?(finished?'Case closed · All evidence origins and genuine/false classifications are now revealed.':'Evidence for this round · Genuine or false status remains hidden until the game ends.'):(finished?'แฟ้มคดีปิดแล้ว · เปิดเผยที่มาและสถานะจริง/ปลอมของหลักฐานทั้งหมด':'หลักฐานประจำรอบ · สถานะจริงหรือปลอมจะไม่เปิดเผยจนกว่าเกมจบ');
+ $('onlineEvidenceCards').innerHTML=evidence.map((e,i)=>{
+  const rawTruth=finished?(e.evidence_type==='genuine'?'จริง':e.evidence_type==='forged'?'ปลอม · ใส่ร้าย':'ปลอม · ระบบ'):'ยังไม่เปิดเผย';
+  const truth=en?evidenceTextEN(rawTruth):rawTruth;
+  const cats={attack_record:'บันทึกการโจมตี',blocked_attack:'การโจมตีที่ถูกขัดขวาง',conflicted_attack:'คำสั่งไม่เป็นเอกฉันท์',night_report:'รายงานกลางคืน',witness_report:'คำให้การ',object_evidence:'วัตถุต้องสงสัย',access_record:'บันทึกการเข้าออกพื้นที่',communication_trace:'ร่องรอยการติดต่อ',inconsistent_statement:'คำให้การที่มีรายละเอียดคลาดเคลื่อน',sighting_report:'บันทึกการพบเห็น'};
+  const category=en?evidenceTextEN(cats[e.category]||e.category||'หลักฐาน'):(cats[e.category]||e.category||'หลักฐาน');
+  const title=en?evidenceTextEN(e.title):e.title;
+  const description=en?evidenceTextEN(e.description):e.description;
+  const source=en?evidenceTextEN(e.source_label):e.source_label;
+  return '<article class="evidence-card"><div class="evidence-id">EVIDENCE · '+String(i+1).padStart(3,'0')+'</div><h3>'+escapeOnline(title)+'</h3><div>'+escapeOnline(description)+'</div><div class="evidence-meta"><span class="evidence-tag">'+escapeOnline(category)+'</span>'+(e.subject_player_id?'<span class="evidence-tag">'+(en?'Related to ':'เกี่ยวข้องกับ ')+escapeOnline(people.get(e.subject_player_id)||(en?'Player':'ผู้เล่น'))+'</span>':'')+(finished?'<span class="evidence-tag evidence-secret">'+truth+'</span>':'')+'</div>'+(finished&&e.source_label?'<p class="hint">'+(en?'Source: ':'ที่มา: ')+escapeOnline(source)+'</p>':'')+'</article>';
+ }).join('');
+}
+
+function escapeOnline(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('onlineCreate').onclick=async()=>{
+ try{const name=$('onlineName').value.trim();if(!name)throw new Error('ใส่ชื่อผู้เล่นก่อนครับ');onlineMsg('กำลังสร้างห้อง...');const d=await onlineCall({op:'create',name});await enterOnline(d);onlineMsg('สร้างห้องสำเร็จ')}
+ catch(e){onlineMsg(e.message)}
+};
+$('onlineJoin').onclick=async()=>{
+ try{const name=$('onlineName').value.trim(),roomCode=$('onlineRoomCode').value.trim().toUpperCase();if(!name||!roomCode)throw new Error('ใส่ชื่อและรหัสห้องก่อนครับ');onlineMsg('กำลังเข้าร่วมห้อง...');const d=await onlineCall({op:'join-room',name,roomCode});await enterOnline(d)}
+ catch(e){onlineMsg(e.message)}
+};
+$('onlineStart').onclick=async()=>{
+ try{const specialRoles=Array.from(document.querySelectorAll('input[name=\"onlineSpecialRole\"]:checked')).map(el=>el.value);const mafiaCount=Number($('onlineMafiaCount').value);if(specialRoles.length>onlineState.players.length-mafiaCount)throw new Error('จำนวนบทบาทพิเศษเกินจำนวนผู้เล่นที่ไม่ใช่มาเฟีย');const d=await onlineCall({op:'start',token:onlineToken,mafiaCount,specialRoles});await refreshOnline()}
+ catch(e){alert(e.message)}
+};
+$('onlineSubmit').onclick=async()=>{
+ try{const target=$('onlineTarget')?.value||'';const isSkipVote=onlineState.room.phase==='day'&&target==='__SKIP_VOTE__';
+ const role=onlineState.me.role;const evidenceTarget=$('onlineEvidenceTarget')?.value||'';
+ if(!target&&(onlineState.room.phase==='day'||role!=='forensic')){alert('กรุณาเลือกเป้าหมายก่อนส่งคำสั่ง');return}const actionType=onlineState.room.phase==='day'?(isSkipVote?'skip_vote':'vote'):role==='mafia'?'kill':role==='doctor'?'protect':role==='detective'?'inspect':role==='forensic'?'forensic':'fixer';
+ if(onlineState.room.phase==='night'&&role==='forensic'&&!evidenceTarget){alert('เลือกหลักฐานที่ต้องการตรวจสอบก่อนครับ');return}
+ if(onlineState.room.phase==='night'&&role==='fixer'&&(!target||!evidenceTarget)){alert('Fixer ต้องเลือกเป้าหมายผู้เล่นและหลักฐานก่อนครับ');return}
+ await onlineCall({op:'action',token:onlineToken,actionType,...(target?{targetPlayerId:target}:{}),...(evidenceTarget?{targetEvidenceId:evidenceTarget}:{})});$('onlineSubmit').textContent=onlineState.room.phase==='day'?(isSkipVote?'งดออกเสียงแล้ว ✓':'ส่งโหวตแล้ว ✓'):'ส่งคำสั่งแล้ว ✓';$('onlineSubmit').classList.add('action-submitted');$('onlineSubmit').disabled=true;setTimeout(refreshOnline,300)
+ }catch(e){alert(e.message)}
+};
+$('onlineAdvance').onclick=async()=>{
+ try{await onlineCall({op:'advance',token:onlineToken});await refreshOnline()}
+ catch(e){alert(e.message)}
+};
+$('onlineRestart').onclick=async()=>{
+ if(!confirm('เริ่มเกมใหม่หรือไม่? ระบบจะล้างผลเกมเดิมและกลับไปหน้ารอผู้เล่น'))return;
+ try{
+  await onlineCall({op:'restart',token:onlineToken});
+  lastOnlineEventId=null;lastVisualPhase='';lastVisualStatus='';lastVisualRole='';
+  await refreshOnline();
+ }catch(e){alert(e.message)}
+};
+$('timerSaveSettings').onclick=async()=>{
+ try{
+  const minutes=[Number($('timerNightMinutes').value),Number($('timerDayMinutes').value),Number($('timerVotingMinutes').value)];
+  if(minutes.some(v=>!Number.isFinite(v)||v<0.5||v>60)){alert('กำหนดเวลาได้ตั้งแต่ 0.5 ถึง 60 นาที');return;}
+  await onlineCall({op:'timer-settings',token:onlineToken,nightDurationSeconds:Math.round(minutes[0]*60),dayDurationSeconds:Math.round(minutes[1]*60),votingDurationSeconds:Math.round(minutes[2]*60)});
+  await refreshOnline();
+ }catch(e){alert(e.message)}
+};
+$('timerSettingsToggle').onclick=()=>{
+  const content=$('timerSettingsContent'),open=!content.classList.contains('hidden');
+  content.classList.toggle('hidden',open);
+  $('timerSettingsToggle').setAttribute('aria-expanded',String(!open));
+  $('timerSettingsToggle').textContent=open?'⚙ ปรับแต่งเวลาเกม':'✕ ปิดการปรับแต่ง';
+ };
+ $('timerPauseResume').onclick=async()=>{
+ try{const op=onlineState?.room?.timerIsPaused?'timer-resume':'timer-pause';await onlineCall({op,token:onlineToken});await refreshOnline();}
+ catch(e){alert(e.message)}
+};
+$('onlineLeave').onclick=async()=>{
+ const isHost=!!onlineState?.me?.isHost;
+ const prompt=isHost
+  ?'ปิดห้องนี้ใช่หรือไม่? ผู้เล่นทุกคนจะถูกนำกลับสู่หน้าหลัก และไม่สามารถกลับเข้าห้องเดิมได้'
+  :'ออกจากห้องนี้หรือไม่?';
+ if(!confirm(prompt))return;
+ const button=$('onlineLeave');
+ button.disabled=true;
+ try{
+  if(isHost){
+   await onlineCall({op:'close-room',token:onlineToken});
+   exitOnlineToHome('ปิดห้องเรียบร้อยแล้ว');
+  }else{
+   await onlineCall({op:'leave',token:onlineToken});
+   exitOnlineToHome();
+  }
+ }catch(e){
+  alert(e.message);
+ }finally{
+  if(button.isConnected)button.disabled=false;
+ }
+};
+
+// Homepage navigation and entry modal
+const openEntry=(mode='create')=>{
+  $('entryModal').classList.remove('hidden');
+  $('entryModalTitle').textContent=mode==='join'?'เข้าร่วมห้องออนไลน์':'สร้างห้องออนไลน์';
+  $('joinCodeField').classList.toggle('hidden',mode!=='join');
+  $('onlineCreate').classList.toggle('hidden',mode!=='create');
+  $('onlineJoin').classList.toggle('hidden',mode!=='join');
+  $('onlineMessage').textContent='';
+  setTimeout(()=>$('onlineName').focus(),40);
+};
+document.querySelectorAll('[data-open-entry]').forEach(el=>el.addEventListener('click',()=>openEntry(el.dataset.openEntry)));
+document.querySelectorAll('[data-close-entry]').forEach(el=>el.addEventListener('click',()=>$('entryModal').classList.add('hidden')));
+$('openGuide').addEventListener('click',()=>$('guideModal').classList.remove('hidden'));
+$('openGuideBottom').addEventListener('click',()=>$('guideModal').classList.remove('hidden'));
+document.querySelectorAll('[data-close-guide]').forEach(el=>el.addEventListener('click',()=>$('guideModal').classList.add('hidden')));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('entryModal').classList.add('hidden');$('guideModal').classList.add('hidden')}});
+
+// Restore a player's own session after a page refresh on the same browser.
+(async()=>{
+ const t=sessionStorage.getItem('mafiaOnlineToken'),r=sessionStorage.getItem('mafiaOnlineRoom');
+ if(t&&r){onlineToken=t;onlineRoom=r;onlineShow();await refreshOnline();onlineTimer=setInterval(refreshOnline,1800)}
+})();
+
+
+const copyLobbyCodeButton=document.getElementById('copyLobbyCode');
+copyLobbyCodeButton?.addEventListener('click',async()=>{
+ const code=(document.getElementById('lobbyRoomCode')?.textContent||'').trim();
+ if(!code||code==='------')return;
+ const button=copyLobbyCodeButton;
+ const copied=()=>{
+  button.textContent='คัดลอกแล้ว ✓';
+  button.classList.add('copied');
+  setTimeout(()=>{button.textContent='คัดลอกรหัส';button.classList.remove('copied')},1600);
+ };
+ try{
+  if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(code);
+  else{
+   const field=document.createElement('textarea');
+   field.value=code;field.style.position='fixed';field.style.opacity='0';
+   document.body.appendChild(field);field.select();
+   const ok=document.execCommand('copy');field.remove();
+   if(!ok)throw new Error('copy failed');
+  }
+  copied();
+ }catch(error){
+  button.textContent='คัดลอกไม่สำเร็จ';
+  setTimeout(()=>button.textContent='คัดลอกรหัส',1600);
+ }
+});
+
+</script>
+
+<script>
+(()=>{
+ const toggle=document.getElementById('roomSidebarToggle');
+ const close=document.getElementById('roomSidebarClose');
+ const backdrop=document.getElementById('roomSidebarBackdrop');
+ const sidebar=document.getElementById('roomSidebar');
+ const roomLabel=document.getElementById('onlineRoomLabel');
+ const roomCode=document.getElementById('roomToggleCode');
+ if(!toggle||!sidebar)return;
+ const setOpen=(open)=>{
+   document.body.classList.toggle('room-sidebar-open',open);
+   toggle.setAttribute('aria-expanded',String(open));
+   sidebar.setAttribute('aria-hidden',String(!open));
+   backdrop?.setAttribute('aria-hidden',String(!open));
+ };
+ toggle.addEventListener('click',()=>setOpen(!document.body.classList.contains('room-sidebar-open')));
+ close?.addEventListener('click',()=>setOpen(false));
+ backdrop?.addEventListener('click',()=>setOpen(false));
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')setOpen(false)});
+ const syncCode=()=>{
+   if(roomLabel&&roomCode)roomCode.textContent=roomLabel.textContent.trim();
+ };
+ if(roomLabel&&roomCode){
+   new MutationObserver(syncCode).observe(roomLabel,{childList:true,subtree:true,characterData:true});
+   syncCode();
+ }
+})();
+</script>
+
+</body></html>
