@@ -2140,8 +2140,8 @@ async function refreshOnline(){
     const message=String(voteResultEvent.public_message||'ปิดการลงคะแนนแล้ว');
     const eliminated=voteResultEvent.target_player_id?(s.players||[]).find(p=>p.id===voteResultEvent.target_player_id):null;
     const summary=eliminated
-     ?'ผลการลงคะแนน · '+eliminated.display_name+' ถูกโหวตให้ออกจากเกม · '+message+' · เข้าสู่ช่วงกลางคืน
-     :'ผลการลงคะแนน · '+message+' · เข้าสู่ช่วงกลางคืน;
+     ?'ผลการลงคะแนน · '+eliminated.display_name+' ถูกโหวตให้ออกจากเกม · '+message+' · เข้าสู่ช่วงกลางคืน'
+     :'ผลการลงคะแนน · '+message+' · เข้าสู่ช่วงกลางคืน';
     const tied=/เสมอ|ไม่เป็นเอกฉันท์/.test(message);
     if(eliminated){
      playPhaseCurtain('ELIMINATION',summary,'elimination',{playerName:eliminated.display_name,day:voteResultEvent.round_number||s.room.round});
